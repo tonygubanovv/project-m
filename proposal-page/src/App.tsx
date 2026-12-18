@@ -34,18 +34,18 @@ function pluralRu(n: number, one: string, few: string, many: string): string {
 const CHARACTER_LAYERS = [
   {
     id: 'voice',
-    title: 'Твой голос и\u00A0запах',
-    text: 'Голос, который сразу успокаивает, и\u00A0твой запах\u00A0— стоит обнять тебя, и\u00A0всё лишнее вокруг перестаёт иметь значение.',
+    title: 'Твой голос, запах и\u00A0«котёнок»',
+    text: 'Голос, который сразу успокаивает. Твой запах, в\u00A0котором хочется остаться. И\u00A0даже когда ты\u00A0тихо называешь меня «котёнок»\u00A0— внутри сразу всё тает.',
   },
   {
     id: 'beauty',
     title: 'Твоя красота',
-    text: 'Лучшая фигура, любимое лицо\u00A0— смотрю на\u00A0тебя и\u00A0каждый раз ловлю себя на\u00A0мысли, какая ты\u00A0невероятная.',
+    text: 'Лучшая фигура, любимое лицо и\u00A0те\u00A0самые глаза, в\u00A0которые я\u00A0провалился ещё на\u00A0первой встрече\u00A0— смотрю на\u00A0тебя и\u00A0до\u00A0сих пор не\u00A0верю, какая ты\u00A0нереальная.',
   },
   {
     id: 'kitchen',
-    title: 'Как ты\u00A0готовишь',
-    text: 'То, как ты\u00A0готовишь\u00A0— это твоя особая забота, в\u00A0которой чувствуется любовь. Вкуснее просто не\u00A0бывает.',
+    title: 'Твоя кухня',
+    text: 'То, как ты\u00A0готовишь\u00A0— это твоя особая забота, в\u00A0которой чувствуется любовь. Когда ты\u00A0на\u00A0кухне, дома всегда праздник.',
   },
   {
     id: 'depth',
@@ -125,7 +125,6 @@ export function App() {
     };
   }, [scene]);
 
-  // Independent realistic "lub-dub" heartbeat across Scenes 1..6
   useEffect(() => {
     if (scene < 1 || accepted) {
       ambientMusic.stopHeartbeat();
@@ -228,28 +227,28 @@ export function App() {
         </main>
       )}
 
-      {/* SCENE 1: HOW WE MET */}
+      {/* SCENE 1: THE INTERVIEW */}
       {scene === 1 && (
         <main className="scene-stage" key="s1">
           <div className="hairline-draw" />
           <h2 className="display-title fade-1">
-            Всё началось <em>случайно</em>
+            Всё началось <em>с&nbsp;твоих глаз</em>
           </h2>
           <p className="thought-text fade-2">
-            Обычная смена в&nbsp;2022&nbsp;году. Я&nbsp;ничего не&nbsp;ждал от&nbsp;того дня&nbsp;— просто пришёл работать.
+            Я&nbsp;просто пришёл устраиваться курьером, а&nbsp;ты&nbsp;меня собеседовала.
           </p>
           <p className="thought-text fade-3">
-            А&nbsp;встретил тебя&nbsp;— и&nbsp;понял, что рядом с&nbsp;тобой хочется остаться намного дольше, чем на&nbsp;одну смену.
+            Ты&nbsp;что-то спрашивала про работу, а&nbsp;я&nbsp;сидел напротив и&nbsp;просто проваливался в&nbsp;твои глаза. И&nbsp;с&nbsp;того дня всё внутри уже было решено.
           </p>
         </main>
       )}
 
-      {/* SCENE 2: TWO DATES */}
+      {/* SCENE 2: TWO DATES (AFTER SHIFT & TUAPSE) */}
       {scene === 2 && (
         <main className="scene-stage" key="s2">
           <div className="hairline-draw" />
           <h2 className="display-title fade-1">
-            Два дня, с&nbsp;которых <em>всё изменилось</em>
+            Два дня, с&nbsp;которых <em>мы&nbsp;начались</em>
           </h2>
 
           <div className="dates-stack fade-2">
@@ -257,22 +256,22 @@ export function App() {
               <div className="date-num">08.06.2022</div>
               <div className="date-label">Первый поцелуй</div>
               <p className="date-desc">
-                Момент, после которого всё стало по-настоящему. Назад дороги уже не&nbsp;было.
+                Случайно после смены, когда мы&nbsp;уже расходились. Та&nbsp;самая секунда, после которой расходиться больше не&nbsp;хотелось.
               </p>
             </div>
 
             <div className="date-card">
               <div className="date-num">27.08.2022</div>
-              <div className="date-label">Мы&nbsp;стали «мы»</div>
+              <div className="date-label">Поездка в&nbsp;Туапсе</div>
               <p className="date-desc">
-                День, с&nbsp;которого у&nbsp;нас появился общий путь&nbsp;— и&nbsp;я&nbsp;перестал представлять будущее без тебя.
+                Наше первое маленькое путешествие, где мы&nbsp;решили быть вместе. Там всё стало окончательно ясно.
               </p>
             </div>
           </div>
         </main>
       )}
 
-      {/* SCENE 3: PAUSE ON TIME */}
+      {/* SCENE 3: PAUSE ON TIME (NEVER DOUBTED) */}
       {scene === 3 && (
         <main className="scene-stage" key="s3">
           <div className="big-number fade-1">{formatNum(stats.days)}</div>
@@ -282,13 +281,13 @@ export function App() {
 
           <div className="thought-stack">
             <div className="thought-pill fade-2">
-              Это целых <strong>{formatNum(stats.days)}</strong>&nbsp;{pluralRu(stats.days, 'день', 'дня', 'дней')}, когда я&nbsp;просыпаюсь с&nbsp;мыслью, что ты&nbsp;есть в&nbsp;моей жизни.
+              Это целых <strong>{formatNum(stats.days)}</strong>&nbsp;{pluralRu(stats.days, 'день', 'дня', 'дней')}, когда я&nbsp;просыпаюсь с&nbsp;мыслью, что ты&nbsp;у&nbsp;меня есть.
             </div>
             <div className="thought-pill fade-3">
-              Больше <strong>{formatNum(stats.hours)}</strong>&nbsp;{pluralRu(stats.hours, 'часа', 'часов', 'часов')}&nbsp;— твоих вкусных ужинов, нашего смеха, разговоров и&nbsp;тихой заботы.
+              Больше <strong>{formatNum(stats.hours)}</strong>&nbsp;{pluralRu(stats.hours, 'часа', 'часов', 'часов')}&nbsp;— твоих вкусных ужинов, нашего смеха, поездок и&nbsp;тихой заботы.
             </div>
             <div className="thought-pill fade-4">
-              И&nbsp;за&nbsp;всё это время я&nbsp;ни&nbsp;разу не&nbsp;усомнился в&nbsp;том, что рядом со&nbsp;мной&nbsp;— мой человек.
+              И&nbsp;за&nbsp;всё это время я&nbsp;ни&nbsp;на&nbsp;секунду не&nbsp;усомнился: я&nbsp;всегда знал, что не&nbsp;ошибся с&nbsp;тобой.
             </div>
           </div>
         </main>
@@ -331,7 +330,7 @@ export function App() {
         </main>
       )}
 
-      {/* SCENE 5: SERIOUS EMOTIONAL BRIDGE (NO PROPOSAL SPOILER) */}
+      {/* SCENE 5: SERIOUS DECISION BRIDGE */}
       {scene === 5 && (
         <main className="scene-stage" key="s5">
           <div
@@ -341,13 +340,13 @@ export function App() {
             <Heart size={32} strokeWidth={1.5} fill="rgba(229, 195, 150, 0.28)" />
           </div>
           <h2 className="display-title fade-1">
-            И&nbsp;вот что я&nbsp;<em>понял</em>
+            Это решение <em>на&nbsp;всю жизнь</em>
           </h2>
           <p className="thought-text fade-2">
-            С&nbsp;тобой я&nbsp;не&nbsp;хочу просто плыть по&nbsp;течению и&nbsp;откладывать главное на&nbsp;потом.
+            Это не&nbsp;порыв и&nbsp;не&nbsp;просто красивые слова на&nbsp;один вечер.
           </p>
           <p className="thought-text fade-3">
-            Ты&nbsp;— женщина, с&nbsp;которой я&nbsp;хочу строить дом, семью и&nbsp;встречать каждую следующую зиму. Поэтому я&nbsp;подготовил ещё одну страницу.
+            Я&nbsp;точно знаю, что хочу быть с&nbsp;тобой всю жизнь&nbsp;— и&nbsp;это самое серьёзное решение в&nbsp;моей жизни. Поэтому я&nbsp;подготовил ещё одну страницу.
           </p>
         </main>
       )}
