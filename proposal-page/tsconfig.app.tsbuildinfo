@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/components/emeraldring3d.tsx","./src/components/floatingparticles.tsx","./src/components/scratchcard.tsx","./src/utils/ambientmusic.ts"],"version":"5.6.3"}
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/botanicalbackdrop.tsx","./src/components/emeraldring3d.tsx","./src/components/floatingparticles.tsx","./src/components/scratchcard.tsx","./src/utils/ambientmusic.ts"],"version":"5.6.3"}

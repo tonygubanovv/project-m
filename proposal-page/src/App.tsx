@@ -3,6 +3,7 @@ import confetti from 'canvas-confetti';
 import { ArrowLeft, ArrowRight, Heart, Lock, LockOpen, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { ScratchCard } from './components/ScratchCard';
 import { FloatingParticles } from './components/FloatingParticles';
+import { BotanicalBackdrop } from './components/BotanicalBackdrop';
 import { ambientMusic } from './utils/ambientMusic';
 
 type Scene = 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -181,6 +182,7 @@ export function App() {
         <div className="sunlit-orb sunlit-orb-1" />
         <div className="sunlit-orb sunlit-orb-2" />
       </div>
+      <BotanicalBackdrop />
       <FloatingParticles />
       <div className="paper-grain" />
 
@@ -213,7 +215,6 @@ export function App() {
       {/* SCENE 0: COVER */}
       {scene === 0 && (
         <main className="scene-stage" key="s0">
-          <div className="emblem fade-1">М</div>
           <h1 className="display-title fade-1">
             Марина, <em>родная</em>
           </h1>
