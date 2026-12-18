@@ -8,6 +8,7 @@ class AmbientMusicPlayer {
   private timerId: number | null = null;
   private isPlaying = false;
   private step = 0;
+  private beatListeners = new Set<() => void>();
 
   // Expressive Ludovico Einaudi / Chopin-inspired romantic progression (Am -> F -> C -> G)
   private readonly phrases: { melody: number; harmony?: number; bass?: number; dur: number }[] = [
@@ -106,6 +107,13 @@ class AmbientMusicPlayer {
     });
   }
 
+  onBeat(cb: () => void): () => void {
+    this.beatListeners.add(cb);
+    return () => {
+      this.beatListeners.delete(cb);
+    };
+  }
+
   private playNext() {
     const ctx = this.ctx;
     if (!ctx || !this.isPlaying) return;
@@ -118,6 +126,10 @@ class AmbientMusicPlayer {
     }
     if (item.bass) {
       this.triggerSoftTone(item.bass, now, 4.4, 0.024);
+    }
+    // Emit rhythmic beat every 2nd note (~1.56s, matching resting heartbeat)
+    if (this.step % 2 === 0) {
+      this.beatListeners.forEach((cb) => cb());
     }
     this.step += 1;
   }

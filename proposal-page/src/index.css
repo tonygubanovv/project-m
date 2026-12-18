@@ -1,11 +1,11 @@
 :root {
   --bg: #fcf8f2;
   --bg-end: #f3e6d6;
-  --card: rgba(255, 255, 255, 0.92);
-  --ink: #1a1714;
-  --ink-75: #3a342e;
-  --ink-45: rgba(26, 23, 20, 0.54);
-  --hairline: rgba(26, 23, 20, 0.12);
+  --card: rgba(255, 255, 255, 0.94);
+  --ink: #181512;
+  --ink-75: #352f29;
+  --ink-45: rgba(24, 21, 18, 0.56);
+  --hairline: rgba(24, 21, 18, 0.12);
   --gold: #9a6c37;
   --gold-light: #e5c396;
   --sage: #265440;
@@ -14,16 +14,42 @@
   --font-sans: 'Onest', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+/* Progressive slide-by-slide background warmth */
+body[data-scene='1'] {
+  --bg: #fdf5ec;
+  --bg-end: #f2decb;
+}
+
+body[data-scene='2'] {
+  --bg: #faf4f8;
+  --bg-end: #ece1f2;
+}
+
+body[data-scene='3'] {
+  --bg: #fbf3e6;
+  --bg-end: #edd9be;
+}
+
+body[data-scene='4'] {
+  --bg: #f9efea;
+  --bg-end: #e9d4ca;
+}
+
 /* Evening velvet transition for final scenes */
 body.evening-mode {
-  --bg: #14100e;
-  --bg-end: #1e1714;
-  --card: rgba(34, 27, 23, 0.9);
+  --bg: #1c1512;
+  --bg-end: #100c0a;
+  --card: rgba(38, 30, 26, 0.92);
   --ink: #faf4ec;
-  --ink-75: #e2d7c9;
-  --ink-45: rgba(250, 244, 236, 0.56);
-  --hairline: rgba(229, 195, 150, 0.24);
-  --gold: #e7c494;
+  --ink-75: #e6dccf;
+  --ink-45: rgba(250, 244, 236, 0.58);
+  --hairline: rgba(229, 195, 150, 0.25);
+  --gold: #e8c594;
+}
+
+body[data-scene='6'] {
+  --bg: #130e0c;
+  --bg-end: #0a0807;
 }
 
 *,
@@ -250,10 +276,10 @@ body.evening-mode .botanical-backdrop {
   }
 }
 
-.fade-1 { animation: blurReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.fade-2 { opacity: 0; animation: blurReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards; }
-.fade-3 { opacity: 0; animation: blurReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards; }
-.fade-4 { opacity: 0; animation: blurReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.75s forwards; }
+.fade-1 { animation: blurReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.fade-2 { opacity: 0; animation: blurReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.38s forwards; }
+.fade-3 { opacity: 0; animation: blurReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.78s forwards; }
+.fade-4 { opacity: 0; animation: blurReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) 1.18s forwards; }
 
 .hairline-draw {
   width: 48px;
@@ -292,11 +318,11 @@ body.evening-mode .botanical-backdrop {
 .display-title {
   font-family: var(--font-serif);
   font-weight: 500;
-  font-size: clamp(2.5rem, 8.2vw, 4.8rem);
-  line-height: 1.08;
+  font-size: clamp(2.85rem, 9.2vw, 5.2rem);
+  line-height: 1.06;
   letter-spacing: -0.015em;
   color: var(--ink);
-  margin-bottom: 20px;
+  margin-bottom: 22px;
   text-wrap: balance;
 }
 
@@ -306,11 +332,11 @@ body.evening-mode .botanical-backdrop {
 }
 
 .thought-text {
-  font-size: clamp(1.02rem, 2.2vw, 1.18rem);
+  font-size: clamp(1.1rem, 2.8vw, 1.3rem);
   font-weight: 300;
   line-height: 1.62;
   color: var(--ink-75);
-  max-width: 490px;
+  max-width: 500px;
   text-wrap: pretty;
 }
 
@@ -348,26 +374,26 @@ body.evening-mode .botanical-backdrop {
 
 .thought-pill {
   position: relative;
-  padding: 18px 22px;
-  border-radius: 20px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.94) 0%, rgba(252, 246, 238, 0.85) 100%);
-  border: 1px solid rgba(182, 136, 84, 0.24);
-  font-size: 0.96rem;
-  font-weight: 300;
-  line-height: 1.65;
+  padding: 20px 24px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(252, 245, 236, 0.88) 100%);
+  border: 1px solid rgba(154, 108, 55, 0.28);
+  font-size: 1.04rem;
+  font-weight: 400;
+  line-height: 1.58;
   color: var(--ink-75);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 32px rgba(34, 31, 28, 0.045);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 14px 36px rgba(24, 21, 18, 0.06);
 }
 
 .thought-pill strong {
-  font-weight: 500;
+  font-weight: 600;
   color: var(--ink);
 }
 
 /* Dates block */
 .dates-stack {
   width: 100%;
-  max-width: 480px;
+  max-width: 490px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -377,24 +403,24 @@ body.evening-mode .botanical-backdrop {
 .date-card {
   position: relative;
   padding: 24px 26px;
-  border-radius: 22px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(251, 244, 235, 0.86) 100%);
-  border: 1px solid rgba(182, 136, 84, 0.25);
+  border-radius: 24px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(251, 243, 234, 0.9) 100%);
+  border: 1px solid rgba(154, 108, 55, 0.28);
   text-align: left;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 14px 36px rgba(34, 31, 28, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 16px 40px rgba(24, 21, 18, 0.06);
 }
 
 .date-num {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 1.4rem;
+  font-size: 1.55rem;
   color: var(--gold);
   margin-bottom: 4px;
 }
 
 .date-label {
   font-family: var(--font-serif);
-  font-size: 1.5rem;
+  font-size: 1.7rem;
   font-weight: 500;
   color: var(--ink);
   margin-bottom: 6px;
@@ -409,9 +435,9 @@ body.evening-mode .botanical-backdrop {
 }
 
 .date-desc {
-  font-size: 0.96rem;
-  font-weight: 300;
-  line-height: 1.66;
+  font-size: 1.02rem;
+  font-weight: 400;
+  line-height: 1.58;
   color: var(--ink-75);
 }
 
@@ -464,9 +490,9 @@ body.evening-mode .botanical-backdrop {
 
 .layer-title {
   font-family: var(--font-serif);
-  font-size: clamp(1.32rem, 3.6vw, 1.55rem);
+  font-size: clamp(1.42rem, 4vw, 1.68rem);
   font-weight: 500;
-  line-height: 1.22;
+  line-height: 1.2;
   color: var(--ink);
   text-wrap: balance;
 }
@@ -484,7 +510,7 @@ body.evening-mode .botanical-backdrop {
   padding-top: 10px;
   border-top: 1px solid var(--hairline);
   font-family: var(--font-sans);
-  font-size: 0.96rem;
+  font-size: 1.02rem;
   font-weight: 400;
   line-height: 1.56;
   color: var(--ink-75);
@@ -645,15 +671,11 @@ body.evening-mode .botanical-backdrop {
 }
 
 .heartbeat-icon {
-  animation: heartbeatAnim 1.35s ease-in-out infinite;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes heartbeatAnim {
-  0%, 100% { transform: scale(1); }
-  14% { transform: scale(1.22); }
-  28% { transform: scale(1); }
-  42% { transform: scale(1.16); }
-  70% { transform: scale(1); }
+.heartbeat-icon.beat {
+  transform: scale(1.26);
 }
 
 .btn-yes {

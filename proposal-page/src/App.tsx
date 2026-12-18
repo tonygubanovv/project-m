@@ -102,6 +102,7 @@ export function App() {
   const [accepted, setAccepted] = useState(false);
   const [dodgeCount, setDodgeCount] = useState(0);
   const [dodgeTransform, setDodgeTransform] = useState({ x: 0, y: 0, rot: 0 });
+  const [heartBeatActive, setHeartBeatActive] = useState(false);
   const arenaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -112,23 +113,50 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    document.body.setAttribute('data-scene', String(scene));
     if (scene >= 5) {
       document.body.classList.add('evening-mode');
     } else {
       document.body.classList.remove('evening-mode');
     }
-    return () => document.body.classList.remove('evening-mode');
+    return () => {
+      document.body.classList.remove('evening-mode');
+      document.body.removeAttribute('data-scene');
+    };
   }, [scene]);
 
-  // Tactile vibration heartbeat on Scene 5 ("Время ожидания закончилось")
+  // Sync heartbeat pulse & vibration directly to the music beat on Scene 5
   useEffect(() => {
     if (scene !== 5) return;
-    ambientMusic.vibrateHeartbeat();
-    const id = window.setInterval(() => {
+    const triggerBeat = () => {
+      setHeartBeatActive(true);
       ambientMusic.vibrateHeartbeat();
-    }, 1350);
+      window.setTimeout(() => setHeartBeatActive(false), 260);
+    };
+
+    triggerBeat();
+    if (musicOn) {
+      return ambientMusic.onBeat(triggerBeat);
+    }
+    const id = window.setInterval(triggerBeat, 1560);
     return () => window.clearInterval(id);
-  }, [scene]);
+  }, [scene, musicOn]);
+
+  // Autonomous playful jumping of the dodge button on Scene 6 once scratched
+  useEffect(() => {
+    if (scene !== 6 || !scratched || accepted) return;
+    const id = window.setInterval(() => {
+      const arena = arenaRef.current;
+      const maxX = arena ? Math.min(82, arena.clientWidth * 0.22) : 56;
+      const signX = Math.random() > 0.5 ? 1 : -1;
+      setDodgeTransform({
+        x: signX * (20 + Math.random() * maxX),
+        y: 6 + Math.random() * 34,
+        rot: (Math.random() - 0.5) * 14,
+      });
+    }, 1650);
+    return () => window.clearInterval(id);
+  }, [scene, scratched, accepted]);
 
   const goScene = (next: Scene) => {
     ambientMusic.vibrateTap();
@@ -332,8 +360,11 @@ export function App() {
       {/* SCENE 5: EVENING VELVET CLIMAX WITH HEARTBEAT */}
       {scene === 5 && (
         <main className="scene-stage" key="s5">
-          <div className="fade-1 heartbeat-icon" style={{ color: 'var(--gold)', marginBottom: '22px' }}>
-            <Heart size={30} strokeWidth={1.5} fill="rgba(229, 195, 150, 0.22)" />
+          <div
+            className={`fade-1 heartbeat-icon ${heartBeatActive ? 'beat' : ''}`}
+            style={{ color: 'var(--gold)', marginBottom: '22px' }}
+          >
+            <Heart size={32} strokeWidth={1.5} fill="rgba(229, 195, 150, 0.28)" />
           </div>
           <h2 className="display-title fade-1">
             Время ожидания <em>закончилось</em>
