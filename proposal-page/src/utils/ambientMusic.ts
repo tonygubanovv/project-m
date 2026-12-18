@@ -82,18 +82,23 @@ class AmbientMusicPlayer {
     return this.isPlaying;
   }
 
+  private heartIntensity: 1 | 2 | 3 | 4 | 5 = 1;
+
   /**
-   * Starts a realistic independent "lub-dub" heartbeat (~65 BPM, 920ms period).
-   * Intensity scales gently from 1 (barely audible/felt) to 5 (warm climax).
+   * Starts a realistic independent "lub-dub" heartbeat (~64 BPM) without resetting on slide change.
    */
   startHeartbeat(intensity: 1 | 2 | 3 | 4 | 5, onBeat?: () => void) {
-    this.stopHeartbeat();
+    this.heartIntensity = intensity;
+    if (this.heartTimerId !== null) return;
     const fire = () => {
       onBeat?.();
-      this.triggerLubDub(intensity);
+      this.triggerLubDub(this.heartIntensity);
     };
-    fire();
     this.heartTimerId = window.setInterval(fire, 940);
+  }
+
+  setHeartbeatIntensity(intensity: 1 | 2 | 3 | 4 | 5) {
+    this.heartIntensity = intensity;
   }
 
   stopHeartbeat() {
