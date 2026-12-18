@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { ArrowRight, Heart, Sparkles } from 'lucide-react';
+import { ArrowRight, Heart, Lock, LockOpen, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { ScratchCard } from './components/ScratchCard';
 import { FloatingParticles } from './components/FloatingParticles';
+import { ambientMusic } from './utils/ambientMusic';
 
 type Scene = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -33,39 +34,37 @@ function haptic(ms = 12) {
   try {
     navigator.vibrate?.(ms);
   } catch {
-    // Ignore on unsupported browsers
+    // Ignore
   }
 }
 
-function playWarmChord() {
-  try {
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const notes = [261.63, 329.63, 392.0, 493.88, 587.33];
-    const now = ctx.currentTime;
-
-    notes.forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + i * 0.09);
-
-      gain.gain.setValueAtTime(0.0001, now + i * 0.09);
-      gain.gain.exponentialRampToValueAtTime(0.04, now + i * 0.09 + 0.15);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.09 + 3.2);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + i * 0.09);
-      osc.stop(now + i * 0.09 + 3.4);
-    });
-  } catch {
-    // Ignore audio errors
-  }
-}
+const CHARACTER_LAYERS = [
+  {
+    id: 'voice',
+    title: 'Твой голос и запах',
+    text: 'Тот самый голос, который я узнаю из тысячи. И твой запах — стоит просто уткнуться в тебя, и весь шум вокруг исчезает.',
+  },
+  {
+    id: 'beauty',
+    title: 'Ты сама',
+    text: 'Лучшая фигура, лучшее лицо — смотрю на тебя и до сих пор ловлю себя на том, какая ты красивая. И что ты — моя.',
+  },
+  {
+    id: 'kitchen',
+    title: 'Как ты готовишь',
+    text: 'То, что ты делаешь на кухне — это вообще отдельный вид любви. Ни один ресторан рядом не стоял с тем, когда готовишь ты.',
+  },
+  {
+    id: 'depth',
+    title: 'Характер, который надо вскрывать',
+    text: 'Ты не открытая книга с первой секунды — тебя нужно узнавать слой за слоем. И чем глубже я тебя узнаю, тем сильнее люблю.',
+  },
+  {
+    id: 'caprices',
+    title: 'Твои тараканы, хочухи и капризы',
+    text: 'Все твои заскоки, настроение и «хочу прямо сейчас» — я люблю тебя не вопреки им, а вместе с ними. И мне в кайф их исполнять.',
+  },
+];
 
 const DODGE_TEXTS = [
   'Дай подумать',
@@ -77,6 +76,8 @@ const DODGE_TEXTS = [
 export function App() {
   const [scene, setScene] = useState<Scene>(0);
   const [stats, setStats] = useState(getTimeStats);
+  const [musicOn, setMusicOn] = useState(false);
+  const [openedLayers, setOpenedLayers] = useState<Record<string, boolean>>({ voice: true });
 
   const [scratched, setScratched] = useState(false);
   const [accepted, setAccepted] = useState(false);
@@ -91,11 +92,28 @@ export function App() {
     return () => window.clearInterval(id);
   }, []);
 
+  // Switch body into warm evening velvet for the final 2 scenes
+  useEffect(() => {
+    if (scene >= 5) {
+      document.body.classList.add('evening-mode');
+    } else {
+      document.body.classList.remove('evening-mode');
+    }
+    return () => document.body.classList.remove('evening-mode');
+  }, [scene]);
+
   const goScene = (next: Scene) => {
     haptic(10);
     setScene(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const toggleLayer = (id: string) => {
+    haptic(12);
+    setOpenedLayers((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const openedCount = Object.values(openedLayers).filter(Boolean).length;
 
   const moveDodgeButton = () => {
     haptic(18);
@@ -113,10 +131,10 @@ export function App() {
   };
 
   const triggerCelebration = () => {
-    haptic(30);
+    haptic(35);
     setAccepted(true);
-    playWarmChord();
-    const colors = ['#b88b58', '#dfbe95', '#e6c7bc', '#2d5c48', '#ffffff'];
+    ambientMusic.playCelebrationChord();
+    const colors = ['#e5c396', '#b68854', '#faf4ec', '#2d5c48'];
 
     const fire = (opts: confetti.Options) => {
       confetti({ ...opts, colors });
@@ -141,16 +159,27 @@ export function App() {
       <FloatingParticles />
       <div className="paper-grain" />
 
-      <div className="scene-progress" aria-label="Прогресс">
-        {([0, 1, 2, 3, 4, 5, 6] as Scene[]).map((s) => (
-          <button
-            key={s}
-            type="button"
-            onClick={() => goScene(s)}
-            className={`scene-dot ${scene === s ? 'active' : scene > s ? 'done' : ''}`}
-            aria-label={`Страница ${s + 1}`}
-          />
-        ))}
+      <div className="top-controls">
+        <div className="scene-progress" aria-label="Прогресс">
+          {([0, 1, 2, 3, 4, 5, 6] as Scene[]).map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => goScene(s)}
+              className={`scene-dot ${scene === s ? 'active' : scene > s ? 'done' : ''}`}
+              aria-label={`Страница ${s + 1}`}
+            />
+          ))}
+        </div>
+
+        <button
+          type="button"
+          className="sound-btn"
+          onClick={() => setMusicOn(ambientMusic.toggle())}
+          aria-label="Переключить звук"
+        >
+          {musicOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
+        </button>
       </div>
 
       {/* SCENE 0: COVER */}
@@ -158,7 +187,7 @@ export function App() {
         <main className="scene-stage" key="s0">
           <div className="emblem fade-1">М</div>
           <h1 className="display-title fade-1">
-            Марина, <em>привет</em>
+            Марина, <em>родная</em>
           </h1>
           <p className="thought-text fade-2">
             Отложи на&nbsp;пару минут всё вокруг. Я&nbsp;собрал здесь&nbsp;то, что давно хотел сказать тебе именно так.
@@ -167,7 +196,8 @@ export function App() {
             type="button"
             className="btn-next fade-3"
             onClick={() => {
-              playWarmChord();
+              ambientMusic.start();
+              setMusicOn(true);
               goScene(1);
             }}
           >
@@ -211,7 +241,7 @@ export function App() {
               <div className="date-num">08.06.2022</div>
               <div className="date-label">Первый поцелуй</div>
               <p className="date-desc">
-                Та&nbsp;самая секунда, когда всё вокруг замерло. После неё сомнений уже не&nbsp;осталось.
+                Та&nbsp;самая секунда, когда весь остальной мир просто замолчал. После неё сомнений уже не&nbsp;осталось.
               </p>
             </div>
 
@@ -247,7 +277,7 @@ export function App() {
               Это целых <strong>{formatNum(stats.days)}</strong>&nbsp;{pluralRu(stats.days, 'утро', 'утра', 'утер')}, когда я&nbsp;просыпаюсь и&nbsp;знаю, что ты&nbsp;рядом.
             </div>
             <div className="thought-pill fade-3">
-              Это больше <strong>{formatNum(stats.hours)}</strong>&nbsp;{pluralRu(stats.hours, 'часа', 'часов', 'часов')}&nbsp;— наших разговоров, смеха, объятий и&nbsp;тихой заботы друг о&nbsp;друге.
+              Это больше <strong>{formatNum(stats.hours)}</strong>&nbsp;{pluralRu(stats.hours, 'часа', 'часов', 'часов')}&nbsp;— твоей заботы, смеха, ужинов и&nbsp;наших объятий.
             </div>
             <div className="thought-pill fade-4">
               Это <strong>{formatNum(stats.minutes)}</strong>&nbsp;{pluralRu(stats.minutes, 'минута', 'минуты', 'минут')}, после которых я&nbsp;понимаю: мне всё ещё мало.
@@ -264,19 +294,42 @@ export function App() {
         </main>
       )}
 
-      {/* SCENE 4: WHY YOU */}
+      {/* SCENE 4: UNLOCKING HER CHARACTER LAYERS */}
       {scene === 4 && (
         <main className="scene-stage" key="s4">
-          <h2 className="display-title fade-1">
-            Я&nbsp;люблю тебя <em>настоящую</em>
+          <div className="layers-counter fade-1">
+            Вскрыто {openedCount} из {CHARACTER_LAYERS.length}
+          </div>
+          <h2 className="display-title fade-1" style={{ marginBottom: '10px' }}>
+            За&nbsp;что я&nbsp;тебя <em>люблю</em>
           </h2>
-          <p className="thought-text fade-2">
-            Твоё тепло, от&nbsp;которого сразу спокойно. Твой смех, который лечит любой мой день. Твою живость, шутки и&nbsp;то, что ты&nbsp;ни&nbsp;на&nbsp;кого не&nbsp;похожа.
+          <p className="thought-text fade-1" style={{ fontSize: '0.94rem' }}>
+            Нажимай и&nbsp;открывай каждый слой.
           </p>
-          <p className="thought-text fade-3">
-            Люблю даже те&nbsp;моменты, когда ты&nbsp;долго не&nbsp;можешь решиться&nbsp;— в&nbsp;каждой твоей мелочи столько тебя, что хочется беречь это всю жизнь.
-          </p>
-          <button type="button" className="btn-next fade-4" onClick={() => goScene(5)}>
+
+          <div className="layers-stack fade-2">
+            {CHARACTER_LAYERS.map((layer) => {
+              const isOpen = !!openedLayers[layer.id];
+              return (
+                <button
+                  key={layer.id}
+                  type="button"
+                  onClick={() => toggleLayer(layer.id)}
+                  className={`layer-card ${isOpen ? 'opened' : ''}`}
+                >
+                  <div className="layer-head">
+                    <span className="layer-title">{layer.title}</span>
+                    <span className="layer-badge">
+                      {isOpen ? <LockOpen size={15} /> : <Lock size={15} />}
+                    </span>
+                  </div>
+                  {isOpen && <p className="layer-body">{layer.text}</p>}
+                </button>
+              );
+            })}
+          </div>
+
+          <button type="button" className="btn-next fade-3" onClick={() => goScene(5)}>
             <span>Дальше</span>
             <ArrowRight size={15} />
           </button>
@@ -286,14 +339,14 @@ export function App() {
         </main>
       )}
 
-      {/* SCENE 5: THE REALIZATION */}
+      {/* SCENE 5: EVENING VELVET CLIMAX */}
       {scene === 5 && (
         <main className="scene-stage" key="s5">
           <div className="fade-1" style={{ color: 'var(--gold)', marginBottom: '20px' }}>
-            <Heart size={24} strokeWidth={1.5} />
+            <Heart size={26} strokeWidth={1.5} />
           </div>
           <h2 className="display-title fade-1">
-            Мне мало просто <em>встречаться</em>
+            Мне мало просто <em>быть рядом</em>
           </h2>
           <p className="thought-text fade-2">
             Я&nbsp;больше не&nbsp;хочу называть тебя просто «моя девушка».
@@ -320,7 +373,6 @@ export function App() {
               onReveal={() => {
                 haptic(20);
                 setScratched(true);
-                playWarmChord();
               }}
             >
               {!accepted ? (
