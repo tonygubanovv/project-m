@@ -153,7 +153,7 @@ body,
   backdrop-filter: blur(8px);
 }
 
-/* Fullscreen centered scene */
+/* Fullscreen centered scene with safe bottom thumb-bar clearance */
 .scene-stage {
   position: relative;
   z-index: 10;
@@ -161,12 +161,32 @@ body,
   width: 100%;
   max-width: 700px;
   margin: 0 auto;
-  padding: 72px 22px 44px;
+  padding: 68px 22px calc(108px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
+}
+
+/* Fixed iPhone-friendly bottom thumb navigation bar */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 45;
+  padding: 16px 22px calc(20px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: linear-gradient(180deg, transparent 0%, var(--bg) 42%);
+  pointer-events: none;
+}
+
+.bottom-nav > * {
+  pointer-events: auto;
 }
 
 /* Animations */
@@ -407,11 +427,11 @@ body,
 .btn-next {
   position: relative;
   overflow: hidden;
-  margin-top: 30px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
-  padding: 16px 36px;
+  padding: 16px 38px;
   border-radius: 999px;
   border: 1px solid rgba(182, 136, 84, 0.55);
   background: var(--card);
@@ -422,7 +442,8 @@ body,
   letter-spacing: 0.16em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 12px 32px rgba(182, 136, 84, 0.14);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(182, 136, 84, 0.16);
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
 }
 
@@ -444,15 +465,17 @@ body,
 }
 
 .btn-back {
-  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: 999px;
   background: transparent;
-  border: 0;
+  border: 1px solid var(--hairline);
   font-family: var(--font-sans);
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-45);
   cursor: pointer;
+  backdrop-filter: blur(8px);
 }
 
 /* Scratch Card Finale (Evening Velvet) */

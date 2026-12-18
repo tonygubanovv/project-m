@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { ArrowRight, Heart, Lock, LockOpen, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Heart, Lock, LockOpen, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { ScratchCard } from './components/ScratchCard';
 import { FloatingParticles } from './components/FloatingParticles';
 import { ambientMusic } from './utils/ambientMusic';
@@ -42,22 +42,22 @@ const CHARACTER_LAYERS = [
   {
     id: 'voice',
     title: 'Твой голос и\u00A0запах',
-    text: 'Тот самый голос, который я\u00A0узнаю из\u00A0тысячи. И\u00A0твой запах\u00A0— стоит просто уткнуться в\u00A0тебя, и\u00A0весь шум вокруг исчезает.',
+    text: 'Голос, который я\u00A0узнаю из\u00A0тысячи. И\u00A0твой запах\u00A0— стоит просто обнять тебя и\u00A0уткнуться, и\u00A0весь мир вокруг сразу стихает.',
   },
   {
     id: 'beauty',
     title: 'Ты\u00A0сама',
-    text: 'Лучшая фигура, лучшее лицо\u00A0— смотрю на\u00A0тебя и\u00A0до\u00A0сих пор ловлю себя на\u00A0том, какая ты\u00A0красивая. И\u00A0что ты\u00A0— моя.',
+    text: 'Лучшая фигура, лучшее лицо\u00A0— я\u00A0смотрю на\u00A0тебя и\u00A0каждый раз не\u00A0верю, какая ты\u00A0нереальная. И\u00A0что ты\u00A0— моя.',
   },
   {
     id: 'kitchen',
     title: 'Как ты\u00A0готовишь',
-    text: 'То, что ты\u00A0делаешь на\u00A0кухне\u00A0— это вообще отдельный вид любви. Ни\u00A0один ресторан рядом не\u00A0стоял с\u00A0тем, когда готовишь ты.',
+    text: 'То, что ты\u00A0творишь на\u00A0кухне\u00A0— это вообще отдельный язык любви. Ни\u00A0один ресторан не\u00A0сравнится с\u00A0твоим ужином дома.',
   },
   {
     id: 'depth',
     title: 'Характер, который надо вскрывать',
-    text: 'Ты\u00A0не\u00A0открытая книга с\u00A0первой секунды\u00A0— тебя нужно узнавать слой за\u00A0слоем. И\u00A0чем глубже я\u00A0тебя узнаю, тем сильнее люблю.',
+    text: 'Ты\u00A0не\u00A0простая и\u00A0не\u00A0поверхностная\u00A0— тебя нужно узнавать слой за\u00A0слоем. И\u00A0чем глубже я\u00A0тебя знаю, тем сильнее люблю.',
   },
   {
     id: 'caprices',
@@ -92,7 +92,6 @@ export function App() {
     return () => window.clearInterval(id);
   }, []);
 
-  // Switch body into warm evening velvet for the final 2 scenes
   useEffect(() => {
     if (scene >= 5) {
       document.body.classList.add('evening-mode');
@@ -190,20 +189,8 @@ export function App() {
             Марина, <em>родная</em>
           </h1>
           <p className="thought-text fade-2">
-            Отложи на&nbsp;пару минут всё вокруг. Я&nbsp;собрал здесь&nbsp;то, что давно хотел сказать тебе именно так.
+            Я&nbsp;знаю, что ты&nbsp;давно ждала этих слов. Отложи на&nbsp;пару минут всё вокруг&nbsp;— сегодня я&nbsp;хочу сказать их&nbsp;тебе по-настоящему.
           </p>
-          <button
-            type="button"
-            className="btn-next fade-3"
-            onClick={() => {
-              ambientMusic.start();
-              setMusicOn(true);
-              goScene(1);
-            }}
-          >
-            <span>Открыть</span>
-            <ArrowRight size={15} />
-          </button>
         </main>
       )}
 
@@ -211,21 +198,14 @@ export function App() {
       {scene === 1 && (
         <main className="scene-stage" key="s1">
           <h2 className="display-title fade-1">
-            Мы&nbsp;встретились <em>случайно</em>
+            Всё началось <em>случайно</em>
           </h2>
           <p className="thought-text fade-2">
-            Обычная смена в&nbsp;2022&nbsp;году. Я&nbsp;ничего не&nbsp;ждал от&nbsp;того дня, просто пришёл работать.
+            Обычная смена в&nbsp;2022&nbsp;году. Я&nbsp;ничего не&nbsp;ждал от&nbsp;того дня&nbsp;— просто пришёл работать.
           </p>
           <p className="thought-text fade-3">
-            А&nbsp;встретил тебя&nbsp;— и&nbsp;с&nbsp;тех пор каждое моё утро начинается с&nbsp;мысли о&nbsp;тебе.
+            А&nbsp;встретил тебя&nbsp;— и&nbsp;сам не&nbsp;заметил, как вся моя жизнь потихоньку стала крутиться вокруг твоего голоса и&nbsp;твоего имени.
           </p>
-          <button type="button" className="btn-next fade-4" onClick={() => goScene(2)}>
-            <span>Дальше</span>
-            <ArrowRight size={15} />
-          </button>
-          <button type="button" className="btn-back" onClick={() => goScene(0)}>
-            Назад
-          </button>
         </main>
       )}
 
@@ -241,30 +221,22 @@ export function App() {
               <div className="date-num">08.06.2022</div>
               <div className="date-label">Первый поцелуй</div>
               <p className="date-desc">
-                Та&nbsp;самая секунда, когда весь остальной мир просто замолчал. После неё сомнений уже не&nbsp;осталось.
+                Та&nbsp;самая секунда, когда весь остальной мир просто исчез. После неё сомнений уже не&nbsp;осталось.
               </p>
             </div>
 
             <div className="date-card">
               <div className="date-num">27.08.2022</div>
-              <div className="date-label">Мы&nbsp;вместе</div>
+              <div className="date-label">Мы&nbsp;стали «мы»</div>
               <p className="date-desc">
-                День, с&nbsp;которого у&nbsp;нас появился общий путь и&nbsp;своё «навсегда».
+                День, с&nbsp;которого у&nbsp;меня больше не&nbsp;было ни&nbsp;одного плана на&nbsp;будущее без тебя.
               </p>
             </div>
           </div>
-
-          <button type="button" className="btn-next fade-3" onClick={() => goScene(3)}>
-            <span>Дальше</span>
-            <ArrowRight size={15} />
-          </button>
-          <button type="button" className="btn-back" onClick={() => goScene(1)}>
-            Назад
-          </button>
         </main>
       )}
 
-      {/* SCENE 3: PAUSE ON TIME TOGETHER */}
+      {/* SCENE 3: PAUSE ON TIME + HONEST ACKNOWLEDGMENT OF HER WAIT */}
       {scene === 3 && (
         <main className="scene-stage" key="s3">
           <div className="big-number fade-1">{formatNum(stats.days)}</div>
@@ -274,23 +246,15 @@ export function App() {
 
           <div className="thought-stack">
             <div className="thought-pill fade-2">
-              Это целых <strong>{formatNum(stats.days)}</strong>&nbsp;{pluralRu(stats.days, 'утро', 'утра', 'утер')}, когда я&nbsp;просыпаюсь и&nbsp;знаю, что ты&nbsp;рядом.
+              Это целых <strong>{formatNum(stats.days)}</strong>&nbsp;{pluralRu(stats.days, 'утро', 'утра', 'утер')}, когда я&nbsp;просыпаюсь и&nbsp;знаю, что ты&nbsp;у&nbsp;меня есть.
             </div>
             <div className="thought-pill fade-3">
-              Это больше <strong>{formatNum(stats.hours)}</strong>&nbsp;{pluralRu(stats.hours, 'часа', 'часов', 'часов')}&nbsp;— твоей заботы, смеха, ужинов и&nbsp;наших объятий.
+              Это больше <strong>{formatNum(stats.hours)}</strong>&nbsp;{pluralRu(stats.hours, 'часа', 'часов', 'часов')}&nbsp;— твоей заботы, смеха, вкусных ужинов и&nbsp;наших объятий.
             </div>
             <div className="thought-pill fade-4">
-              Это <strong>{formatNum(stats.minutes)}</strong>&nbsp;{pluralRu(stats.minutes, 'минута', 'минуты', 'минут')}, после которых я&nbsp;понимаю: мне всё ещё мало.
+              И&nbsp;я&nbsp;знаю, как долго ты&nbsp;ждала этого шага. Мне хотелось прийти к&nbsp;нему не&nbsp;наспех, а&nbsp;так, чтобы это было навсегда.
             </div>
           </div>
-
-          <button type="button" className="btn-next fade-4" onClick={() => goScene(4)}>
-            <span>Дальше</span>
-            <ArrowRight size={15} />
-          </button>
-          <button type="button" className="btn-back" onClick={() => goScene(2)}>
-            Назад
-          </button>
         </main>
       )}
 
@@ -298,9 +262,9 @@ export function App() {
       {scene === 4 && (
         <main className="scene-stage" key="s4">
           <div className="layers-counter fade-1">
-            Вскрыто {openedCount} из {CHARACTER_LAYERS.length}
+            Вскрыто {openedCount} из&nbsp;{CHARACTER_LAYERS.length}
           </div>
-          <h2 className="display-title fade-1" style={{ marginBottom: '10px' }}>
+          <h2 className="display-title fade-1" style={{ marginBottom: '8px' }}>
             За&nbsp;что я&nbsp;тебя <em>люблю</em>
           </h2>
           <p className="thought-text fade-1" style={{ fontSize: '0.94rem' }}>
@@ -328,14 +292,6 @@ export function App() {
               );
             })}
           </div>
-
-          <button type="button" className="btn-next fade-3" onClick={() => goScene(5)}>
-            <span>Дальше</span>
-            <ArrowRight size={15} />
-          </button>
-          <button type="button" className="btn-back" onClick={() => goScene(3)}>
-            Назад
-          </button>
         </main>
       )}
 
@@ -346,21 +302,14 @@ export function App() {
             <Heart size={26} strokeWidth={1.5} />
           </div>
           <h2 className="display-title fade-1">
-            Мне мало просто <em>быть рядом</em>
+            Время ожидания <em>закончилось</em>
           </h2>
           <p className="thought-text fade-2">
-            Я&nbsp;больше не&nbsp;хочу называть тебя просто «моя девушка».
+            Я&nbsp;больше не&nbsp;хочу, чтобы ты&nbsp;просто ждала. И&nbsp;не&nbsp;хочу называть тебя просто «моя девушка».
           </p>
           <p className="thought-text fade-3">
-            Я&nbsp;хочу просыпаться рядом с&nbsp;тобой всегда&nbsp;— в&nbsp;нашем общем доме, в&nbsp;нашей общей жизни.
+            Я&nbsp;хочу, чтобы ты&nbsp;была моей женой&nbsp;— и&nbsp;просыпаться рядом с&nbsp;тобой всю жизнь.
           </p>
-          <button type="button" className="btn-next fade-4" onClick={() => goScene(6)}>
-            <span>Последняя страница</span>
-            <ArrowRight size={15} />
-          </button>
-          <button type="button" className="btn-back" onClick={() => goScene(4)}>
-            Назад
-          </button>
         </main>
       )}
 
@@ -429,6 +378,39 @@ export function App() {
             </ScratchCard>
           </div>
         </main>
+      )}
+
+      {/* FIXED THUMB-ZONE BOTTOM NAVIGATION */}
+      {scene < 6 && (
+        <nav className="bottom-nav" aria-label="Навигация">
+          {scene > 0 && (
+            <button
+              type="button"
+              className="btn-back"
+              onClick={() => goScene((scene - 1) as Scene)}
+              aria-label="Назад"
+            >
+              <ArrowLeft size={15} />
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="btn-next"
+            onClick={() => {
+              if (scene === 0) {
+                ambientMusic.start();
+                setMusicOn(true);
+              }
+              goScene((scene + 1) as Scene);
+            }}
+          >
+            <span>
+              {scene === 0 ? 'Открыть' : scene === 5 ? 'Последняя страница' : 'Дальше'}
+            </span>
+            <ArrowRight size={15} />
+          </button>
+        </nav>
       )}
     </>
   );
