@@ -104,43 +104,20 @@ class AmbientMusicPlayer {
   }
 
   private triggerLubDub(intensity: 1 | 2 | 3 | 4 | 5) {
-    // Device vibration (Android / supported devices)
+    // Pure tactile vibration only (no acoustic thump sound)
+    // Natural S1 ("lub") -> 125ms pause -> softer S2 ("dub")
     try {
       const vibMap: Record<number, number[]> = {
-        1: [14, 115, 10],
-        2: [20, 115, 14],
-        3: [28, 115, 20],
-        4: [38, 115, 26],
-        5: [50, 115, 34],
+        1: [12, 125, 8],
+        2: [18, 125, 11],
+        3: [24, 125, 15],
+        4: [32, 125, 20],
+        5: [42, 125, 24],
       };
       navigator.vibrate?.(vibMap[intensity]);
     } catch {
       // Ignore
     }
-
-    // Muffled sub-bass acoustic "lub-dub" (audible gently on iPhone too, never harsh)
-    const ctx = this.ctx;
-    if (!ctx || !this.masterGain || ctx.state !== 'running') return;
-    const now = ctx.currentTime;
-    const gainScale = 0.025 + intensity * 0.018;
-
-    const beat = (offset: number, startHz: number, endHz: number, peak: number) => {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(startHz, now + offset);
-      osc.frequency.exponentialRampToValueAtTime(endHz, now + offset + 0.11);
-      g.gain.setValueAtTime(0.0001, now + offset);
-      g.gain.linearRampToValueAtTime(peak, now + offset + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.14);
-      osc.connect(g);
-      g.connect(this.masterGain!);
-      osc.start(now + offset);
-      osc.stop(now + offset + 0.16);
-    };
-
-    beat(0, 62, 34, gainScale);
-    beat(0.14, 52, 30, gainScale * 0.68);
   }
 
   playCelebrationChord() {

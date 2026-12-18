@@ -47,9 +47,9 @@ body.evening-mode {
   --gold: #e8c594;
 }
 
-body[data-scene='5'] {
-  --bg: #16110f;
-  --bg-end: #0a0807;
+body[data-scene='6'] {
+  --bg: #120d0b;
+  --bg-end: #090706;
 }
 
 *,

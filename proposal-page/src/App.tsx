@@ -6,7 +6,7 @@ import { FloatingParticles } from './components/FloatingParticles';
 import { BotanicalBackdrop } from './components/BotanicalBackdrop';
 import { ambientMusic } from './utils/ambientMusic';
 
-type Scene = 0 | 1 | 2 | 3 | 4 | 5;
+type Scene = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 const START_DATE = new Date('2022-08-27T00:00:00+03:00').getTime();
 
@@ -35,27 +35,27 @@ const CHARACTER_LAYERS = [
   {
     id: 'voice',
     title: 'Твой голос и\u00A0запах',
-    text: 'Голос, который я\u00A0узнаю из\u00A0тысячи. И\u00A0твой запах\u00A0— стоит просто обнять тебя и\u00A0уткнуться, и\u00A0весь мир вокруг сразу стихает.',
+    text: 'Голос, который сразу успокаивает, и\u00A0твой запах\u00A0— стоит обнять тебя, и\u00A0всё лишнее вокруг перестаёт иметь значение.',
   },
   {
     id: 'beauty',
-    title: 'Ты\u00A0сама',
-    text: 'Лучшая фигура, лучшее лицо\u00A0— я\u00A0смотрю на\u00A0тебя и\u00A0каждый раз не\u00A0верю, какая ты\u00A0нереальная. И\u00A0что ты\u00A0— моя.',
+    title: 'Твоя красота',
+    text: 'Лучшая фигура, любимое лицо\u00A0— смотрю на\u00A0тебя и\u00A0каждый раз ловлю себя на\u00A0мысли, какая ты\u00A0невероятная.',
   },
   {
     id: 'kitchen',
     title: 'Как ты\u00A0готовишь',
-    text: 'То, что ты\u00A0творишь на\u00A0кухне\u00A0— это вообще отдельный язык любви. Ни\u00A0один ресторан не\u00A0сравнится с\u00A0твоим ужином дома.',
+    text: 'То, как ты\u00A0готовишь\u00A0— это твоя особая забота, в\u00A0которой чувствуется любовь. Вкуснее просто не\u00A0бывает.',
   },
   {
     id: 'depth',
-    title: 'Характер, который надо вскрывать',
-    text: 'Ты\u00A0не\u00A0простая и\u00A0не\u00A0поверхностная\u00A0— тебя нужно узнавать слой за\u00A0слоем. И\u00A0чем глубже я\u00A0тебя знаю, тем сильнее люблю.',
+    title: 'Характер, который нужно узнавать',
+    text: 'Ты\u00A0не\u00A0открываешься первому встречному\u00A0— тебя нужно разгадывать слой за\u00A0слоем. И\u00A0чем глубже я\u00A0тебя знаю, тем сильнее люблю.',
   },
   {
     id: 'caprices',
     title: 'Твои тараканы, хочухи и\u00A0капризы',
-    text: 'Все твои заскоки, настроение и\u00A0«хочу прямо сейчас»\u00A0— я\u00A0люблю тебя не\u00A0вопреки им, а\u00A0вместе с\u00A0ними. И\u00A0мне в\u00A0кайф их\u00A0исполнять.',
+    text: 'Твои маленькие заскоки, настроение и\u00A0«хочу прямо сейчас»\u00A0— я\u00A0принимаю тебя целиком. И\u00A0мне по-настоящему в\u00A0кайф тебя баловать.',
   },
 ];
 
@@ -114,7 +114,7 @@ export function App() {
 
   useEffect(() => {
     document.body.setAttribute('data-scene', String(scene));
-    if (scene === 5) {
+    if (scene >= 5) {
       document.body.classList.add('evening-mode');
     } else {
       document.body.classList.remove('evening-mode');
@@ -125,13 +125,13 @@ export function App() {
     };
   }, [scene]);
 
-  // Independent realistic "lub-dub" heartbeat from Scene 1..5 (gentle -> stronger)
+  // Independent realistic "lub-dub" heartbeat across Scenes 1..6
   useEffect(() => {
     if (scene < 1 || accepted) {
       ambientMusic.stopHeartbeat();
       return;
     }
-    const intensity = scene as 1 | 2 | 3 | 4 | 5;
+    const intensity = Math.min(5, scene) as 1 | 2 | 3 | 4 | 5;
     ambientMusic.startHeartbeat(intensity, () => {
       setHeartBeatActive(true);
       window.setTimeout(() => setHeartBeatActive(false), 240);
@@ -150,7 +150,6 @@ export function App() {
 
   const openedCount = Object.values(openedLayers).filter(Boolean).length;
 
-  // Jumps randomly to an interesting spot inside .dodge-arena below .btn-yes ONLY on tap
   const moveDodgeButton = () => {
     const arena = arenaRef.current;
     const maxX = arena ? Math.min(125, arena.clientWidth * 0.34) : 85;
@@ -195,7 +194,7 @@ export function App() {
 
       <div className="top-controls">
         <div className="scene-progress" aria-label="Прогресс">
-          {([0, 1, 2, 3, 4, 5] as Scene[]).map((s) => (
+          {([0, 1, 2, 3, 4, 5, 6] as Scene[]).map((s) => (
             <button
               key={s}
               type="button"
@@ -216,7 +215,7 @@ export function App() {
         </button>
       </div>
 
-      {/* SCENE 0: GENTLE LOVE-LETTER COVER (NO SPOILER) */}
+      {/* SCENE 0: OPENING */}
       {scene === 0 && (
         <main className="scene-stage" key="s0">
           <div className="hairline-draw" />
@@ -224,7 +223,7 @@ export function App() {
             Марина, <em>родная</em>
           </h1>
           <p className="thought-text fade-2">
-            Отложи на&nbsp;пару минут всё вокруг. Я&nbsp;просто хочу сказать тебе&nbsp;то, что давно ношу внутри&nbsp;— честно и&nbsp;без лишнего шума.
+            Отложи на&nbsp;пару минут всё вокруг. Я&nbsp;давно хотел сказать тебе несколько важных вещей&nbsp;— спокойно и&nbsp;по-настоящему.
           </p>
         </main>
       )}
@@ -240,7 +239,7 @@ export function App() {
             Обычная смена в&nbsp;2022&nbsp;году. Я&nbsp;ничего не&nbsp;ждал от&nbsp;того дня&nbsp;— просто пришёл работать.
           </p>
           <p className="thought-text fade-3">
-            А&nbsp;встретил тебя&nbsp;— и&nbsp;сам не&nbsp;заметил, как вся моя жизнь потихоньку стала крутиться вокруг твоего голоса и&nbsp;твоего имени.
+            А&nbsp;встретил тебя&nbsp;— и&nbsp;понял, что рядом с&nbsp;тобой хочется остаться намного дольше, чем на&nbsp;одну смену.
           </p>
         </main>
       )}
@@ -250,7 +249,7 @@ export function App() {
         <main className="scene-stage" key="s2">
           <div className="hairline-draw" />
           <h2 className="display-title fade-1">
-            Два дня, с&nbsp;которых <em>всё по-настоящему</em>
+            Два дня, с&nbsp;которых <em>всё изменилось</em>
           </h2>
 
           <div className="dates-stack fade-2">
@@ -258,7 +257,7 @@ export function App() {
               <div className="date-num">08.06.2022</div>
               <div className="date-label">Первый поцелуй</div>
               <p className="date-desc">
-                Та&nbsp;самая секунда, когда весь остальной мир просто исчез. После неё сомнений уже не&nbsp;осталось.
+                Момент, после которого всё стало по-настоящему. Назад дороги уже не&nbsp;было.
               </p>
             </div>
 
@@ -266,7 +265,7 @@ export function App() {
               <div className="date-num">27.08.2022</div>
               <div className="date-label">Мы&nbsp;стали «мы»</div>
               <p className="date-desc">
-                День, с&nbsp;которого у&nbsp;меня больше не&nbsp;было ни&nbsp;одного плана на&nbsp;будущее без тебя.
+                День, с&nbsp;которого у&nbsp;нас появился общий путь&nbsp;— и&nbsp;я&nbsp;перестал представлять будущее без тебя.
               </p>
             </div>
           </div>
@@ -283,13 +282,13 @@ export function App() {
 
           <div className="thought-stack">
             <div className="thought-pill fade-2">
-              Это целых <strong>{formatNum(stats.days)}</strong>&nbsp;{pluralRu(stats.days, 'утро', 'утра', 'утер')}, когда я&nbsp;просыпаюсь и&nbsp;знаю, что ты&nbsp;у&nbsp;меня есть.
+              Это целых <strong>{formatNum(stats.days)}</strong>&nbsp;{pluralRu(stats.days, 'день', 'дня', 'дней')}, когда я&nbsp;просыпаюсь с&nbsp;мыслью, что ты&nbsp;есть в&nbsp;моей жизни.
             </div>
             <div className="thought-pill fade-3">
-              Это больше <strong>{formatNum(stats.hours)}</strong>&nbsp;{pluralRu(stats.hours, 'часа', 'часов', 'часов')}&nbsp;— твоей заботы, смеха, вкусных ужинов и&nbsp;наших объятий.
+              Больше <strong>{formatNum(stats.hours)}</strong>&nbsp;{pluralRu(stats.hours, 'часа', 'часов', 'часов')}&nbsp;— твоих вкусных ужинов, нашего смеха, разговоров и&nbsp;тихой заботы.
             </div>
             <div className="thought-pill fade-4">
-              И&nbsp;после каждого из&nbsp;этих дней я&nbsp;понимаю одно: мне всё ещё мало времени с&nbsp;тобой.
+              И&nbsp;за&nbsp;всё это время я&nbsp;ни&nbsp;разу не&nbsp;усомнился в&nbsp;том, что рядом со&nbsp;мной&nbsp;— мой человек.
             </div>
           </div>
         </main>
@@ -332,21 +331,31 @@ export function App() {
         </main>
       )}
 
-      {/* SCENE 5: EVENING VELVET FINALE WITH SCRATCH CARD */}
+      {/* SCENE 5: SERIOUS EMOTIONAL BRIDGE (NO PROPOSAL SPOILER) */}
       {scene === 5 && (
         <main className="scene-stage" key="s5">
           <div
             className={`fade-1 heartbeat-icon ${heartBeatActive ? 'beat' : ''}`}
-            style={{ color: 'var(--gold)', marginBottom: '16px' }}
+            style={{ color: 'var(--gold)', marginBottom: '22px' }}
           >
-            <Heart size={28} strokeWidth={1.5} fill="rgba(229, 195, 150, 0.28)" />
+            <Heart size={32} strokeWidth={1.5} fill="rgba(229, 195, 150, 0.28)" />
           </div>
-
-          <p className="thought-text fade-1" style={{ marginBottom: '22px' }}>
-            И&nbsp;чем дольше я&nbsp;с&nbsp;тобой, тем яснее понимаю самое главное…
+          <h2 className="display-title fade-1">
+            И&nbsp;вот что я&nbsp;<em>понял</em>
+          </h2>
+          <p className="thought-text fade-2">
+            С&nbsp;тобой я&nbsp;не&nbsp;хочу просто плыть по&nbsp;течению и&nbsp;откладывать главное на&nbsp;потом.
           </p>
+          <p className="thought-text fade-3">
+            Ты&nbsp;— женщина, с&nbsp;которой я&nbsp;хочу строить дом, семью и&nbsp;встречать каждую следующую зиму. Поэтому я&nbsp;подготовил ещё одну страницу.
+          </p>
+        </main>
+      )}
 
-          <div className="fade-2" style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      {/* SCENE 6: SCRATCH CARD FINALE */}
+      {scene === 6 && (
+        <main className="scene-stage" key="s6">
+          <div className="fade-1" style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <ScratchCard
               revealed={scratched}
               onReveal={() => setScratched(true)}
@@ -405,7 +414,7 @@ export function App() {
       )}
 
       {/* FIXED THUMB-ZONE BOTTOM NAVIGATION */}
-      {scene < 5 && (
+      {scene < 6 && (
         <nav className="bottom-nav" aria-label="Навигация">
           {scene > 0 && (
             <button
@@ -430,7 +439,7 @@ export function App() {
             }}
           >
             <span>
-              {scene === 0 ? 'Открыть' : scene === 4 ? 'Последняя страница' : 'Дальше'}
+              {scene === 0 ? 'Открыть' : scene === 5 ? 'Последняя страница' : 'Дальше'}
             </span>
             <ArrowRight size={15} />
           </button>
