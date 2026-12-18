@@ -35,12 +35,12 @@ const CHARACTER_LAYERS = [
   {
     id: 'voice',
     title: 'Твой голос, запах и\u00A0«котёнок»',
-    text: 'Голос, который сразу успокаивает. Твой запах, в\u00A0котором хочется остаться. И\u00A0даже когда ты\u00A0тихо называешь меня «котёнок»\u00A0— внутри сразу всё тает.',
+    text: 'Голос, который сразу успокаивает. Твой запах\u00A0— поэтому я\u00A0иногда просто утыкаюсь в\u00A0тебя и\u00A0молчу. И\u00A0даже когда ты\u00A0тихо называешь меня «котёнок»\u00A0— внутри сразу всё тает.',
   },
   {
     id: 'beauty',
     title: 'Твоя красота',
-    text: 'Лучшая фигура, любимое лицо и\u00A0те\u00A0самые глаза, в\u00A0которые я\u00A0провалился ещё на\u00A0первой встрече\u00A0— смотрю на\u00A0тебя и\u00A0до\u00A0сих пор не\u00A0верю, какая ты\u00A0нереальная.',
+    text: 'Лучшая фигура, любимое лицо и\u00A0те\u00A0самые глаза с\u00A0первой встречи. Иногда я\u00A0просто долго и\u00A0молча смотрю на\u00A0тебя\u00A0— и\u00A0мне даже слов не\u00A0нужно.',
   },
   {
     id: 'kitchen',
@@ -108,7 +108,7 @@ export function App() {
   useEffect(() => {
     const id = window.setInterval(() => {
       setStats(getTimeStats());
-    }, 1000);
+    }, 60000);
     return () => window.clearInterval(id);
   }, []);
 
@@ -131,12 +131,16 @@ export function App() {
       return;
     }
     const intensity = Math.min(5, scene) as 1 | 2 | 3 | 4 | 5;
+    ambientMusic.setHeartbeatIntensity(intensity);
     ambientMusic.startHeartbeat(intensity, () => {
       setHeartBeatActive(true);
       window.setTimeout(() => setHeartBeatActive(false), 240);
     });
-    return () => ambientMusic.stopHeartbeat();
   }, [scene, accepted]);
+
+  useEffect(() => {
+    return () => ambientMusic.stopHeartbeat();
+  }, []);
 
   const goScene = (next: Scene) => {
     setScene(next);
@@ -238,7 +242,7 @@ export function App() {
             Я&nbsp;просто пришёл устраиваться курьером, а&nbsp;ты&nbsp;меня собеседовала.
           </p>
           <p className="thought-text fade-3">
-            Ты&nbsp;что-то спрашивала про работу, а&nbsp;я&nbsp;сидел напротив и&nbsp;просто проваливался в&nbsp;твои глаза. И&nbsp;с&nbsp;того дня всё внутри уже было решено.
+            Ты&nbsp;что-то спрашивала про работу, а&nbsp;я&nbsp;сидел напротив и&nbsp;проваливался в&nbsp;твои глаза. Тогда я&nbsp;ещё не&nbsp;знал, к&nbsp;чему это приведёт, но&nbsp;запомнил тебя сразу.
           </p>
         </main>
       )}
@@ -248,7 +252,7 @@ export function App() {
         <main className="scene-stage" key="s2">
           <div className="hairline-draw" />
           <h2 className="display-title fade-1">
-            Два дня, с&nbsp;которых <em>мы&nbsp;начались</em>
+            Две даты, <em>которые хочется беречь</em>
           </h2>
 
           <div className="dates-stack fade-2">
@@ -276,7 +280,7 @@ export function App() {
         <main className="scene-stage" key="s3">
           <div className="big-number fade-1">{formatNum(stats.days)}</div>
           <div className="big-unit fade-1">
-            {pluralRu(stats.days, 'день', 'дня', 'дней')} вместе · +{stats.seconds}&nbsp;сек
+            {pluralRu(stats.days, 'день', 'дня', 'дней')} вместе
           </div>
 
           <div className="thought-stack">
@@ -287,7 +291,7 @@ export function App() {
               Больше <strong>{formatNum(stats.hours)}</strong>&nbsp;{pluralRu(stats.hours, 'часа', 'часов', 'часов')}&nbsp;— твоих вкусных ужинов, нашего смеха, поездок и&nbsp;тихой заботы.
             </div>
             <div className="thought-pill fade-4">
-              И&nbsp;за&nbsp;всё это время я&nbsp;ни&nbsp;на&nbsp;секунду не&nbsp;усомнился: я&nbsp;всегда знал, что не&nbsp;ошибся с&nbsp;тобой.
+              Это время, за&nbsp;которое ты&nbsp;стала для меня не&nbsp;просто любимой девушкой, а&nbsp;самым близким человеком.
             </div>
           </div>
         </main>
