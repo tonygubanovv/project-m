@@ -30,14 +30,6 @@ function pluralRu(n: number, one: string, few: string, many: string): string {
   return many;
 }
 
-function haptic(ms = 12) {
-  try {
-    navigator.vibrate?.(ms);
-  } catch {
-    // Ignore
-  }
-}
-
 const CHARACTER_LAYERS = [
   {
     id: 'voice',
@@ -68,9 +60,35 @@ const CHARACTER_LAYERS = [
 
 const DODGE_TEXTS = [
   'Дай подумать',
-  'Не попадёшь',
-  'Кнопка убежала',
-  'Нажми уже «Да»',
+  'Хмм… а\u00A0если ещё подумать?',
+  'Ой, не\u00A0туда',
+  'Мимо!',
+  'Кнопка застеснялась',
+  'Упс, соскользнула',
+  'Почти попала',
+  'А\u00A0вот и\u00A0нет',
+  'Попробуй левее',
+  'Или правее',
+  'Она сегодня быстрая',
+  'Не\u00A0даётся',
+  'Сердечко не\u00A0пускает',
+  'Сама от\u00A0тебя бегает',
+  'Тут заклинило',
+  'Эта кнопка на\u00A0выходном',
+  'Сюда нельзя, тут любовь',
+  'Ой, опять упрыгала',
+  'Неа, мимо',
+  'Даже не\u00A0пытайся',
+  'Ловкость рук и\u00A0никакой магии',
+  'Кнопка просит кофе',
+  'Нет-нет, не\u00A0сюда',
+  'Она просто вредничает',
+  'Кажется, тут только один путь',
+  'Ну\u00A0ладно, почти поймала',
+  'Всё ещё бегает',
+  'Устала, но\u00A0не\u00A0сдаётся',
+  'Смотри, какая упрямая',
+  'Ладно, сдаюсь\u00A0— жми «Да»',
 ];
 
 export function App() {
@@ -101,36 +119,44 @@ export function App() {
     return () => document.body.classList.remove('evening-mode');
   }, [scene]);
 
+  // Play soft heartbeat on Scene 5 ("Время ожидания закончилось")
+  useEffect(() => {
+    if (scene !== 5) return;
+    ambientMusic.playHeartbeat();
+    const id = window.setInterval(() => {
+      ambientMusic.playHeartbeat();
+    }, 1350);
+    return () => window.clearInterval(id);
+  }, [scene]);
+
   const goScene = (next: Scene) => {
-    haptic(10);
+    ambientMusic.playTap();
     setScene(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const toggleLayer = (id: string) => {
-    haptic(12);
+    ambientMusic.playTap();
     setOpenedLayers((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   const openedCount = Object.values(openedLayers).filter(Boolean).length;
 
+  // Bounded strictly inside .dodge-arena below .btn-yes so it NEVER overlaps .btn-yes
   const moveDodgeButton = () => {
-    haptic(18);
+    ambientMusic.playTap();
     const arena = arenaRef.current;
-    const maxX = arena ? Math.min(100, arena.clientWidth * 0.22) : 70;
-    const maxY = 36;
+    const maxX = arena ? Math.min(92, arena.clientWidth * 0.24) : 64;
     const signX = dodgeOffset.x >= 0 ? -1 : 1;
-    const signY = dodgeOffset.y >= 0 ? -1 : 1;
+    const nextX = signX * (28 + Math.random() * maxX);
+    const nextY = 8 + Math.random() * 34;
 
-    setDodgeOffset({
-      x: signX * (36 + Math.random() * maxX),
-      y: signY * (14 + Math.random() * maxY),
-    });
+    setDodgeOffset({ x: nextX, y: nextY });
     setDodgeCount((c) => c + 1);
   };
 
   const triggerCelebration = () => {
-    haptic(35);
+    ambientMusic.playTap();
     setAccepted(true);
     ambientMusic.playCelebrationChord();
     const colors = ['#e5c396', '#b68854', '#faf4ec', '#2d5c48'];
@@ -174,7 +200,10 @@ export function App() {
         <button
           type="button"
           className="sound-btn"
-          onClick={() => setMusicOn(ambientMusic.toggle())}
+          onClick={() => {
+            ambientMusic.playTap();
+            setMusicOn(ambientMusic.toggle());
+          }}
           aria-label="Переключить звук"
         >
           {musicOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
@@ -236,7 +265,7 @@ export function App() {
         </main>
       )}
 
-      {/* SCENE 3: PAUSE ON TIME + HONEST ACKNOWLEDGMENT OF HER WAIT */}
+      {/* SCENE 3: PAUSE ON TIME */}
       {scene === 3 && (
         <main className="scene-stage" key="s3">
           <div className="big-number fade-1">{formatNum(stats.days)}</div>
@@ -295,11 +324,11 @@ export function App() {
         </main>
       )}
 
-      {/* SCENE 5: EVENING VELVET CLIMAX */}
+      {/* SCENE 5: EVENING VELVET CLIMAX WITH HEARTBEAT */}
       {scene === 5 && (
         <main className="scene-stage" key="s5">
-          <div className="fade-1" style={{ color: 'var(--gold)', marginBottom: '20px' }}>
-            <Heart size={26} strokeWidth={1.5} />
+          <div className="fade-1 heartbeat-icon" style={{ color: 'var(--gold)', marginBottom: '22px' }}>
+            <Heart size={30} strokeWidth={1.5} fill="rgba(229, 195, 150, 0.22)" />
           </div>
           <h2 className="display-title fade-1">
             Время ожидания <em>закончилось</em>
@@ -320,7 +349,7 @@ export function App() {
             <ScratchCard
               revealed={scratched}
               onReveal={() => {
-                haptic(20);
+                ambientMusic.playHeartbeat();
                 setScratched(true);
               }}
             >
@@ -339,26 +368,28 @@ export function App() {
                     Посмотри на&nbsp;меня&nbsp;— я&nbsp;жду твоего ответа.
                   </p>
 
-                  <div className="decision-arena" ref={arenaRef}>
+                  <div className="decision-stack">
                     <button type="button" className="btn-yes" onClick={triggerCelebration}>
                       Да!
                     </button>
 
-                    <button
-                      type="button"
-                      className="btn-dodge"
-                      onMouseEnter={moveDodgeButton}
-                      onTouchStart={(e) => {
-                        e.preventDefault();
-                        moveDodgeButton();
-                      }}
-                      onClick={moveDodgeButton}
-                      style={{
-                        transform: `translate(${dodgeOffset.x}px, ${dodgeOffset.y}px)`,
-                      }}
-                    >
-                      {DODGE_TEXTS[Math.min(dodgeCount, DODGE_TEXTS.length - 1)]}
-                    </button>
+                    <div className="dodge-arena" ref={arenaRef}>
+                      <button
+                        type="button"
+                        className="btn-dodge"
+                        onMouseEnter={moveDodgeButton}
+                        onTouchStart={(e) => {
+                          e.preventDefault();
+                          moveDodgeButton();
+                        }}
+                        onClick={moveDodgeButton}
+                        style={{
+                          transform: `translate(${dodgeOffset.x}px, ${dodgeOffset.y}px)`,
+                        }}
+                      >
+                        {DODGE_TEXTS[Math.min(dodgeCount, DODGE_TEXTS.length - 1)]}
+                      </button>
+                    </div>
                   </div>
                 </>
               ) : (
