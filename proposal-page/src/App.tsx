@@ -6,7 +6,7 @@ import { FloatingParticles } from './components/FloatingParticles';
 import { BotanicalBackdrop } from './components/BotanicalBackdrop';
 import { ambientMusic } from './utils/ambientMusic';
 
-type Scene = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+type Scene = 0 | 1 | 2 | 3 | 4 | 5;
 
 const START_DATE = new Date('2022-08-27T00:00:00+03:00').getTime();
 
@@ -101,7 +101,7 @@ export function App() {
   const [scratched, setScratched] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [dodgeCount, setDodgeCount] = useState(0);
-  const [dodgeTransform, setDodgeTransform] = useState({ x: 0, y: 0, rot: 0 });
+  const [dodgeTransform, setDodgeTransform] = useState({ x: 0, y: 0, rot: 0, scale: 1 });
   const [heartBeatActive, setHeartBeatActive] = useState(false);
   const arenaRef = useRef<HTMLDivElement>(null);
 
@@ -114,7 +114,7 @@ export function App() {
 
   useEffect(() => {
     document.body.setAttribute('data-scene', String(scene));
-    if (scene >= 5) {
+    if (scene === 5) {
       document.body.classList.add('evening-mode');
     } else {
       document.body.classList.remove('evening-mode');
@@ -125,72 +125,46 @@ export function App() {
     };
   }, [scene]);
 
-  // Progressive heartbeat synced to the music across Scenes 1..5 (gentle -> stronger)
+  // Independent realistic "lub-dub" heartbeat from Scene 1..5 (gentle -> stronger)
   useEffect(() => {
-    if (scene < 1 || scene > 5) return;
-    const intensity = scene as 1 | 2 | 3 | 4 | 5;
-
-    const triggerBeat = () => {
-      if (scene === 5) {
-        setHeartBeatActive(true);
-        window.setTimeout(() => setHeartBeatActive(false), 260);
-      }
-      ambientMusic.vibrateHeartbeat(intensity);
-    };
-
-    triggerBeat();
-    if (musicOn) {
-      return ambientMusic.onBeat(triggerBeat);
+    if (scene < 1 || accepted) {
+      ambientMusic.stopHeartbeat();
+      return;
     }
-    const id = window.setInterval(triggerBeat, 1560);
-    return () => window.clearInterval(id);
-  }, [scene, musicOn]);
-
-  // Autonomous playful jumping of the dodge button on Scene 6 once scratched
-  useEffect(() => {
-    if (scene !== 6 || !scratched || accepted) return;
-    const id = window.setInterval(() => {
-      const arena = arenaRef.current;
-      const maxX = arena ? Math.min(82, arena.clientWidth * 0.22) : 56;
-      const signX = Math.random() > 0.5 ? 1 : -1;
-      setDodgeTransform({
-        x: signX * (20 + Math.random() * maxX),
-        y: 6 + Math.random() * 34,
-        rot: (Math.random() - 0.5) * 14,
-      });
-    }, 1650);
-    return () => window.clearInterval(id);
-  }, [scene, scratched, accepted]);
+    const intensity = scene as 1 | 2 | 3 | 4 | 5;
+    ambientMusic.startHeartbeat(intensity, () => {
+      setHeartBeatActive(true);
+      window.setTimeout(() => setHeartBeatActive(false), 240);
+    });
+    return () => ambientMusic.stopHeartbeat();
+  }, [scene, accepted]);
 
   const goScene = (next: Scene) => {
-    ambientMusic.vibrateTap();
     setScene(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const toggleLayer = (id: string) => {
-    ambientMusic.vibrateTap();
     setOpenedLayers((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   const openedCount = Object.values(openedLayers).filter(Boolean).length;
 
-  // Bounded strictly inside .dodge-arena below .btn-yes with lively arc + tilt
+  // Jumps randomly to an interesting spot inside .dodge-arena below .btn-yes ONLY on tap
   const moveDodgeButton = () => {
-    ambientMusic.vibrateTap();
     const arena = arenaRef.current;
-    const maxX = arena ? Math.min(86, arena.clientWidth * 0.22) : 60;
-    const signX = dodgeTransform.x >= 0 ? -1 : 1;
-    const nextX = signX * (24 + Math.random() * maxX);
-    const nextY = 6 + Math.random() * 34;
-    const nextRot = (Math.random() - 0.5) * 14;
+    const maxX = arena ? Math.min(125, arena.clientWidth * 0.34) : 85;
+    const signX = Math.random() > 0.5 ? 1 : -1;
+    const nextX = signX * (18 + Math.random() * maxX);
+    const nextY = 10 + Math.random() * 88;
+    const nextRot = (Math.random() - 0.5) * 26;
+    const nextScale = 0.92 + Math.random() * 0.16;
 
-    setDodgeTransform({ x: nextX, y: nextY, rot: nextRot });
+    setDodgeTransform({ x: nextX, y: nextY, rot: nextRot, scale: nextScale });
     setDodgeCount((c) => c + 1);
   };
 
   const triggerCelebration = () => {
-    ambientMusic.vibrateHeartbeat();
     setAccepted(true);
     ambientMusic.playCelebrationChord();
     const colors = ['#e5c396', '#b68854', '#faf4ec', '#2d5c48'];
@@ -221,7 +195,7 @@ export function App() {
 
       <div className="top-controls">
         <div className="scene-progress" aria-label="Прогресс">
-          {([0, 1, 2, 3, 4, 5, 6] as Scene[]).map((s) => (
+          {([0, 1, 2, 3, 4, 5] as Scene[]).map((s) => (
             <button
               key={s}
               type="button"
@@ -235,17 +209,14 @@ export function App() {
         <button
           type="button"
           className="sound-btn"
-          onClick={() => {
-            ambientMusic.vibrateTap();
-            setMusicOn(ambientMusic.toggle());
-          }}
+          onClick={() => setMusicOn(ambientMusic.toggle())}
           aria-label="Переключить звук"
         >
           {musicOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
         </button>
       </div>
 
-      {/* SCENE 0: COVER */}
+      {/* SCENE 0: GENTLE LOVE-LETTER COVER (NO SPOILER) */}
       {scene === 0 && (
         <main className="scene-stage" key="s0">
           <div className="hairline-draw" />
@@ -253,7 +224,7 @@ export function App() {
             Марина, <em>родная</em>
           </h1>
           <p className="thought-text fade-2">
-            Я&nbsp;знаю, что ты&nbsp;давно ждала этих слов. Отложи на&nbsp;пару минут всё вокруг&nbsp;— сегодня я&nbsp;хочу сказать их&nbsp;тебе по-настоящему.
+            Отложи на&nbsp;пару минут всё вокруг. Я&nbsp;просто хочу сказать тебе&nbsp;то, что давно ношу внутри&nbsp;— честно и&nbsp;без лишнего шума.
           </p>
         </main>
       )}
@@ -318,7 +289,7 @@ export function App() {
               Это больше <strong>{formatNum(stats.hours)}</strong>&nbsp;{pluralRu(stats.hours, 'часа', 'часов', 'часов')}&nbsp;— твоей заботы, смеха, вкусных ужинов и&nbsp;наших объятий.
             </div>
             <div className="thought-pill fade-4">
-              И&nbsp;я&nbsp;знаю, как долго ты&nbsp;ждала этого шага. Мне хотелось прийти к&nbsp;нему не&nbsp;наспех, а&nbsp;так, чтобы это было навсегда.
+              И&nbsp;после каждого из&nbsp;этих дней я&nbsp;понимаю одно: мне всё ещё мало времени с&nbsp;тобой.
             </div>
           </div>
         </main>
@@ -333,7 +304,7 @@ export function App() {
           <h2 className="display-title fade-1" style={{ marginBottom: '8px' }}>
             За&nbsp;что я&nbsp;тебя <em>люблю</em>
           </h2>
-          <p className="thought-text fade-1" style={{ fontSize: '0.94rem' }}>
+          <p className="thought-text fade-1" style={{ fontSize: '0.96rem' }}>
             Нажимай и&nbsp;открывай каждый слой.
           </p>
 
@@ -361,37 +332,24 @@ export function App() {
         </main>
       )}
 
-      {/* SCENE 5: EVENING VELVET CLIMAX WITH HEARTBEAT */}
+      {/* SCENE 5: EVENING VELVET FINALE WITH SCRATCH CARD */}
       {scene === 5 && (
         <main className="scene-stage" key="s5">
           <div
             className={`fade-1 heartbeat-icon ${heartBeatActive ? 'beat' : ''}`}
-            style={{ color: 'var(--gold)', marginBottom: '22px' }}
+            style={{ color: 'var(--gold)', marginBottom: '16px' }}
           >
-            <Heart size={32} strokeWidth={1.5} fill="rgba(229, 195, 150, 0.28)" />
+            <Heart size={28} strokeWidth={1.5} fill="rgba(229, 195, 150, 0.28)" />
           </div>
-          <h2 className="display-title fade-1">
-            Время ожидания <em>закончилось</em>
-          </h2>
-          <p className="thought-text fade-2">
-            Я&nbsp;больше не&nbsp;хочу, чтобы ты&nbsp;просто ждала. И&nbsp;не&nbsp;хочу называть тебя просто «моя девушка».
-          </p>
-          <p className="thought-text fade-3">
-            Я&nbsp;хочу, чтобы ты&nbsp;была моей женой&nbsp;— и&nbsp;просыпаться рядом с&nbsp;тобой всю жизнь.
-          </p>
-        </main>
-      )}
 
-      {/* SCENE 6: SCRATCH CARD FINALE */}
-      {scene === 6 && (
-        <main className="scene-stage" key="s6">
-          <div className="fade-1" style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <p className="thought-text fade-1" style={{ marginBottom: '22px' }}>
+            И&nbsp;чем дольше я&nbsp;с&nbsp;тобой, тем яснее понимаю самое главное…
+          </p>
+
+          <div className="fade-2" style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <ScratchCard
               revealed={scratched}
-              onReveal={() => {
-                ambientMusic.vibrateHeartbeat();
-                setScratched(true);
-              }}
+              onReveal={() => setScratched(true)}
             >
               {!accepted ? (
                 <>
@@ -417,14 +375,9 @@ export function App() {
                       <button
                         type="button"
                         className="btn-dodge"
-                        onMouseEnter={moveDodgeButton}
-                        onTouchStart={(e) => {
-                          e.preventDefault();
-                          moveDodgeButton();
-                        }}
                         onClick={moveDodgeButton}
                         style={{
-                          transform: `translate(${dodgeTransform.x}px, ${dodgeTransform.y}px) rotate(${dodgeTransform.rot}deg)`,
+                          transform: `translate(${dodgeTransform.x}px, ${dodgeTransform.y}px) rotate(${dodgeTransform.rot}deg) scale(${dodgeTransform.scale})`,
                         }}
                       >
                         {DODGE_TEXTS[Math.min(dodgeCount, DODGE_TEXTS.length - 1)]}
@@ -452,7 +405,7 @@ export function App() {
       )}
 
       {/* FIXED THUMB-ZONE BOTTOM NAVIGATION */}
-      {scene < 6 && (
+      {scene < 5 && (
         <nav className="bottom-nav" aria-label="Навигация">
           {scene > 0 && (
             <button
@@ -477,7 +430,7 @@ export function App() {
             }}
           >
             <span>
-              {scene === 0 ? 'Открыть' : scene === 5 ? 'Последняя страница' : 'Дальше'}
+              {scene === 0 ? 'Открыть' : scene === 4 ? 'Последняя страница' : 'Дальше'}
             </span>
             <ArrowRight size={15} />
           </button>
