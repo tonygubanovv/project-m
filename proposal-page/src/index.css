@@ -112,6 +112,14 @@ body.evening-mode .botanical-backdrop {
   color: rgba(231, 196, 148, 0.22);
 }
 
+.silk-waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.75;
+}
+
 .botanical-svg {
   position: absolute;
   pointer-events: none;
@@ -228,22 +236,39 @@ body.evening-mode .botanical-backdrop {
   pointer-events: auto;
 }
 
-/* Animations */
-@keyframes fadeRise {
+/* Choreographed blur-to-focus entrance animations */
+@keyframes blurReveal {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    filter: blur(8px);
+    transform: translateY(20px) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    filter: blur(0);
+    transform: translateY(0) scale(1);
   }
 }
 
-.fade-1 { animation: fadeRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.fade-2 { opacity: 0; animation: fadeRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards; }
-.fade-3 { opacity: 0; animation: fadeRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.56s forwards; }
-.fade-4 { opacity: 0; animation: fadeRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.84s forwards; }
+.fade-1 { animation: blurReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.fade-2 { opacity: 0; animation: blurReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards; }
+.fade-3 { opacity: 0; animation: blurReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards; }
+.fade-4 { opacity: 0; animation: blurReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.75s forwards; }
+
+.hairline-draw {
+  width: 48px;
+  height: 1px;
+  background: var(--gold);
+  margin: 0 auto 22px;
+  opacity: 0.65;
+  transform-origin: center;
+  animation: drawLine 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes drawLine {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: scaleX(1); opacity: 0.65; }
+}
 
 /* Typography */
 .emblem {
@@ -655,19 +680,20 @@ body.evening-mode .botanical-backdrop {
 }
 
 .btn-dodge {
-  padding: 15px 26px;
+  padding: 14px 24px;
   border-radius: 999px;
-  border: 1px solid rgba(250, 244, 236, 0.22);
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(250, 244, 236, 0.75);
+  border: 1px solid rgba(250, 244, 236, 0.24);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(250, 244, 236, 0.82);
   font-family: var(--font-sans);
   font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.08em;
   cursor: pointer;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease;
   user-select: none;
   touch-action: manipulation;
+  max-width: 86vw;
+  text-align: center;
 }
 
 .accepted-pill {

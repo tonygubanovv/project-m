@@ -1,42 +1,35 @@
 /**
- * Classical nocturne-inspired Web Audio piano & subtle heartbeat/tactile synthesizer.
- * Works cleanly on iPhone Safari after the first user tap.
+ * Lush, warm classical-inspired piano & string pad synthesizer (no harsh beeps/clicks).
+ * Heartbeat uses pure device vibration + visual pulse.
  */
 class AmbientMusicPlayer {
   private ctx: AudioContext | null = null;
+  private masterGain: GainNode | null = null;
   private timerId: number | null = null;
   private isPlaying = false;
   private step = 0;
 
-  // Expressive classical arpeggio in D-flat / C major nocturne style (bass + melody)
-  private readonly sequence: { freq: number; dur: number; gain: number; bass?: number }[] = [
-    { freq: 329.63, dur: 2.8, gain: 0.032, bass: 130.81 }, // E4 + C3
-    { freq: 392.0, dur: 2.2, gain: 0.026 },                 // G4
-    { freq: 493.88, dur: 2.6, gain: 0.03 },                 // B4
-    { freq: 523.25, dur: 3.0, gain: 0.034 },                // C5
-    { freq: 493.88, dur: 2.2, gain: 0.026 },                // B4
-    { freq: 392.0, dur: 2.4, gain: 0.024 },                 // G4
+  // Expressive Ludovico Einaudi / Chopin-inspired romantic progression (Am -> F -> C -> G)
+  private readonly phrases: { melody: number; harmony?: number; bass?: number; dur: number }[] = [
+    { melody: 440.0, harmony: 329.63, bass: 110.0, dur: 3.4 }, // A4 + E4 + A2
+    { melody: 523.25, dur: 2.6 },                              // C5
+    { melody: 493.88, dur: 2.6 },                              // B4
+    { melody: 392.0, harmony: 329.63, dur: 3.0 },              // G4 + E4
 
-    { freq: 329.63, dur: 2.8, gain: 0.032, bass: 110.0 },  // E4 + A2
-    { freq: 392.0, dur: 2.2, gain: 0.026 },                 // G4
-    { freq: 440.0, dur: 2.6, gain: 0.03 },                  // A4
-    { freq: 523.25, dur: 3.0, gain: 0.034 },                // C5
-    { freq: 440.0, dur: 2.2, gain: 0.026 },                 // A4
-    { freq: 392.0, dur: 2.4, gain: 0.024 },                 // G4
+    { melody: 349.23, harmony: 261.63, bass: 87.31, dur: 3.4 }, // F4 + C4 + F2
+    { melody: 440.0, dur: 2.6 },                              // A4
+    { melody: 523.25, dur: 2.8 },                              // C5
+    { melody: 493.88, dur: 3.0 },                              // B4
 
-    { freq: 293.66, dur: 2.8, gain: 0.032, bass: 87.31 },  // D4 + F2
-    { freq: 349.23, dur: 2.2, gain: 0.026 },                // F4
-    { freq: 440.0, dur: 2.6, gain: 0.03 },                  // A4
-    { freq: 493.88, dur: 3.0, gain: 0.034 },                // B4
-    { freq: 440.0, dur: 2.2, gain: 0.026 },                 // A4
-    { freq: 349.23, dur: 2.4, gain: 0.024 },                // F4
+    { melody: 523.25, harmony: 392.0, bass: 130.81, dur: 3.4 }, // C5 + G4 + C3
+    { melody: 587.33, dur: 2.6 },                               // D5
+    { melody: 659.25, dur: 3.2 },                               // E5
+    { melody: 523.25, dur: 2.8 },                               // C5
 
-    { freq: 293.66, dur: 2.8, gain: 0.032, bass: 98.0 },   // D4 + G2
-    { freq: 392.0, dur: 2.2, gain: 0.026 },                 // G4
-    { freq: 493.88, dur: 2.6, gain: 0.03 },                 // B4
-    { freq: 587.33, dur: 3.2, gain: 0.036 },                // D5
-    { freq: 493.88, dur: 2.4, gain: 0.026 },                // B4
-    { freq: 392.0, dur: 2.4, gain: 0.024 },                 // G4
+    { melody: 493.88, harmony: 392.0, bass: 98.0, dur: 3.4 },  // B4 + G4 + G2
+    { melody: 440.0, dur: 2.6 },                               // A4
+    { melody: 392.0, dur: 3.0 },                               // G4
+    { melody: 329.63, dur: 3.2 },                              // E4
   ];
 
   private ensureContext(): AudioContext | null {
@@ -47,6 +40,9 @@ class AmbientMusicPlayer {
       if (!AudioCtx) return null;
       if (!this.ctx) {
         this.ctx = new AudioCtx();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = 0.85;
+        this.masterGain.connect(this.ctx.destination);
       }
       if (this.ctx.state === 'suspended') {
         this.ctx.resume();
@@ -62,7 +58,7 @@ class AmbientMusicPlayer {
     if (!this.ensureContext()) return;
     this.isPlaying = true;
     this.playNext();
-    this.timerId = window.setInterval(() => this.playNext(), 640);
+    this.timerId = window.setInterval(() => this.playNext(), 780);
   }
 
   stop() {
@@ -83,121 +79,81 @@ class AmbientMusicPlayer {
   }
 
   /**
-   * Subtle tactile key-click sound + vibration for every button tap.
+   * Pure physical haptic pulse (no artificial sound effects).
    */
-  playTap() {
+  vibrateTap() {
     try {
-      navigator.vibrate?.(10);
+      navigator.vibrate?.(12);
     } catch {
       // Ignore
     }
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(620, now);
-    osc.frequency.exponentialRampToValueAtTime(220, now + 0.035);
-    gain.gain.setValueAtTime(0.018, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.045);
   }
 
-  /**
-   * Realistic two-beat "lub-dub" heartbeat thump + vibration.
-   */
-  playHeartbeat() {
+  vibrateHeartbeat() {
     try {
-      navigator.vibrate?.([45, 95, 65]);
+      navigator.vibrate?.([55, 110, 80]);
     } catch {
       // Ignore
     }
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-
-    const thump = (offset: number, startHz: number, peak: number) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(startHz, now + offset);
-      osc.frequency.exponentialRampToValueAtTime(34, now + offset + 0.14);
-      gain.gain.setValueAtTime(0.0001, now + offset);
-      gain.gain.exponentialRampToValueAtTime(peak, now + offset + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.18);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + offset);
-      osc.stop(now + offset + 0.2);
-    };
-
-    thump(0, 72, 0.14);
-    thump(0.22, 62, 0.1);
   }
 
   playCelebrationChord() {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
-    [261.63, 329.63, 392.0, 523.25, 659.25, 783.99].forEach((freq, i) => {
-      this.triggerPianoNote(freq, now + i * 0.075, 3.4, 0.036);
+    [261.63, 329.63, 392.0, 523.25, 659.25].forEach((freq, i) => {
+      this.triggerSoftTone(freq, now + i * 0.11, 3.8, 0.028);
     });
   }
 
   private playNext() {
     const ctx = this.ctx;
     if (!ctx || !this.isPlaying) return;
-    const item = this.sequence[this.step % this.sequence.length];
+    const item = this.phrases[this.step % this.phrases.length];
     const now = ctx.currentTime;
-    this.triggerPianoNote(item.freq, now, item.dur, item.gain);
+
+    this.triggerSoftTone(item.melody, now, item.dur, 0.032);
+    if (item.harmony) {
+      this.triggerSoftTone(item.harmony, now + 0.06, item.dur * 1.1, 0.018);
+    }
     if (item.bass) {
-      this.triggerPianoNote(item.bass, now, 3.8, 0.026);
+      this.triggerSoftTone(item.bass, now, 4.4, 0.024);
     }
     this.step += 1;
   }
 
-  private triggerPianoNote(freq: number, startTime: number, duration: number, peakGain: number) {
-    if (!this.ctx) return;
+  private triggerSoftTone(freq: number, startTime: number, duration: number, peakGain: number) {
+    if (!this.ctx || !this.masterGain) return;
     const ctx = this.ctx;
 
-    // Warm piano voice: fundamental + soft 2nd harmonic through a gentle lowpass filter
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1400, startTime);
-    filter.frequency.exponentialRampToValueAtTime(420, startTime + duration);
+    filter.frequency.setValueAtTime(920, startTime);
+    filter.frequency.exponentialRampToValueAtTime(320, startTime + duration);
 
-    const osc1 = ctx.createOscillator();
-    osc1.type = 'sine';
-    osc1.frequency.setValueAtTime(freq, startTime);
+    // Subtle chorus detune for warm string/piano richness
+    const oscA = ctx.createOscillator();
+    oscA.type = 'sine';
+    oscA.frequency.setValueAtTime(freq, startTime);
 
-    const osc2 = ctx.createOscillator();
-    osc2.type = 'triangle';
-    osc2.frequency.setValueAtTime(freq * 2, startTime);
+    const oscB = ctx.createOscillator();
+    oscB.type = 'sine';
+    oscB.frequency.setValueAtTime(freq * 1.0025, startTime);
 
-    const gain1 = ctx.createGain();
-    gain1.gain.setValueAtTime(0.0001, startTime);
-    gain1.gain.linearRampToValueAtTime(peakGain, startTime + 0.035);
-    gain1.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.18);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
 
-    const gain2 = ctx.createGain();
-    gain2.gain.setValueAtTime(0.0001, startTime);
-    gain2.gain.linearRampToValueAtTime(peakGain * 0.16, startTime + 0.02);
-    gain2.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.45);
+    oscA.connect(gain);
+    oscB.connect(gain);
+    gain.connect(filter);
+    filter.connect(this.masterGain);
 
-    osc1.connect(gain1);
-    osc2.connect(gain2);
-    gain1.connect(filter);
-    gain2.connect(filter);
-    filter.connect(ctx.destination);
-
-    osc1.start(startTime);
-    osc2.start(startTime);
-    osc1.stop(startTime + duration + 0.1);
-    osc2.stop(startTime + duration + 0.1);
+    oscA.start(startTime);
+    oscB.start(startTime);
+    oscA.stop(startTime + duration + 0.15);
+    oscB.stop(startTime + duration + 0.15);
   }
 }
 

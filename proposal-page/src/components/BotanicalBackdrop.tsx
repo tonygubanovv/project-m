@@ -1,174 +1,151 @@
 import React from 'react';
 
 /**
- * Delicate botanical line-art & soft-wash vector illustrations of Marina's
- * favorite flowers (white & violet irises and tulips) framing the background.
+ * Artistic abstract silk ribbons + layered watercolor irises & tulips backdrop.
  */
 export const BotanicalBackdrop: React.FC = () => {
   return (
     <div className="botanical-backdrop" aria-hidden="true">
-      {/* Top-right: Iris & Tulip botanical cluster */}
+      {/* Abstract flowing silk waves */}
       <svg
-        className="botanical-svg botanical-top-right"
-        viewBox="0 0 360 420"
+        className="silk-waves"
+        viewBox="0 0 800 1200"
+        preserveAspectRatio="xMidYMid slice"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          <radialGradient id="violetGlow" cx="50%" cy="45%" r="50%">
-            <stop offset="0%" stopColor="#9d7ce0" stopOpacity="0.34" />
+          <linearGradient id="silkGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#d8b589" stopOpacity="0.22" />
+            <stop offset="50%" stopColor="#9d7ce0" stopOpacity="0.1" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.18" />
+          </linearGradient>
+          <linearGradient id="silkViolet" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#e5c396" stopOpacity="0.06" />
+          </linearGradient>
+        </defs>
+
+        <path
+          d="M-120 220 C140 110, 420 340, 920 140"
+          stroke="url(#silkGold)"
+          strokeWidth="1.8"
+        />
+        <path
+          d="M-100 250 C160 150, 440 370, 940 175"
+          stroke="url(#silkViolet)"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M-120 960 C220 820, 520 1040, 920 880"
+          stroke="url(#silkGold)"
+          strokeWidth="1.6"
+        />
+        <path
+          d="M-80 995 C240 865, 540 1075, 940 915"
+          stroke="url(#silkViolet)"
+          strokeWidth="1.1"
+        />
+      </svg>
+
+      {/* Top-right: Painterly Iris & Tulip abstract cluster */}
+      <svg
+        className="botanical-svg botanical-top-right"
+        viewBox="0 0 360 400"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <radialGradient id="irisWash1" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stopColor="#9d7ce0" stopOpacity="0.42" />
+            <stop offset="60%" stopColor="#c4b5fd" stopOpacity="0.16" />
             <stop offset="100%" stopColor="#9d7ce0" stopOpacity="0" />
           </radialGradient>
-          <radialGradient id="ivoryGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
+          <radialGradient id="tulipWash1" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.7" />
             <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
           </radialGradient>
         </defs>
 
-        {/* Soft watercolor washes */}
-        <circle cx="220" cy="140" r="95" fill="url(#violetGlow)" />
-        <circle cx="145" cy="195" r="75" fill="url(#ivoryGlow)" />
+        <ellipse cx="228" cy="128" rx="105" ry="90" fill="url(#irisWash1)" />
+        <ellipse cx="145" cy="185" rx="78" ry="85" fill="url(#tulipWash1)" />
 
-        {/* Iris (top right) */}
+        {/* Stylized Iris */}
+        <path d="M238 380 C234 288, 230 212, 224 148" stroke="currentColor" strokeWidth="1.1" opacity="0.7" />
         <path
-          d="M235 390 C232 300, 228 220, 222 155"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M222 155 C200 120, 198 78, 222 58 C246 78, 244 120, 222 155 Z"
-          fill="rgba(157, 124, 224, 0.16)"
-          stroke="currentColor"
-          strokeWidth="1.15"
-        />
-        <path
-          d="M222 152 C185 148, 162 172, 174 198 C192 210, 214 185, 222 152 Z"
-          fill="rgba(157, 124, 224, 0.12)"
-          stroke="currentColor"
-          strokeWidth="1.1"
-        />
-        <path
-          d="M222 152 C258 148, 282 174, 268 200 C250 212, 230 185, 222 152 Z"
-          fill="rgba(255, 255, 255, 0.28)"
-          stroke="currentColor"
-          strokeWidth="1.1"
-        />
-        <path
-          d="M222 145 C208 115, 212 95, 222 86 C232 95, 236 115, 222 145 Z"
-          stroke="currentColor"
-          strokeWidth="0.9"
-          opacity="0.7"
-        />
-
-        {/* Tulip (beside iris) */}
-        <path
-          d="M158 405 C154 330, 148 265, 142 208"
-          stroke="currentColor"
-          strokeWidth="1.15"
-          strokeLinecap="round"
-        />
-        <path
-          d="M142 208 C118 192, 114 150, 134 128 C142 142, 146 165, 142 208 Z"
-          fill="rgba(255, 255, 255, 0.35)"
-          stroke="currentColor"
-          strokeWidth="1.1"
-        />
-        <path
-          d="M142 208 C166 192, 170 150, 150 128 C142 142, 138 165, 142 208 Z"
-          fill="rgba(255, 255, 255, 0.25)"
-          stroke="currentColor"
-          strokeWidth="1.1"
-        />
-        <path
-          d="M142 208 C126 184, 130 142, 142 122 C154 142, 158 184, 142 208 Z"
-          fill="rgba(157, 124, 224, 0.1)"
-          stroke="currentColor"
-          strokeWidth="1.1"
-        />
-
-        {/* Flowing botanical leaves */}
-        <path
-          d="M232 365 C270 310, 295 260, 305 215 C280 250, 254 300, 232 365 Z"
+          d="M224 148 C196 108, 196 62, 224 42 C252 62, 252 108, 224 148 Z"
+          fill="rgba(157, 124, 224, 0.18)"
           stroke="currentColor"
           strokeWidth="1"
-          opacity="0.65"
         />
         <path
-          d="M154 380 C122 330, 102 285, 96 248 C118 282, 138 325, 154 380 Z"
+          d="M224 146 C178 140, 154 168, 170 196 C192 210, 214 182, 224 146 Z"
+          fill="rgba(139, 92, 246, 0.14)"
           stroke="currentColor"
           strokeWidth="1"
-          opacity="0.65"
+        />
+        <path
+          d="M224 146 C268 140, 294 168, 276 196 C256 210, 234 182, 224 146 Z"
+          fill="rgba(255, 255, 255, 0.36)"
+          stroke="currentColor"
+          strokeWidth="1"
+        />
+
+        {/* Stylized White Tulip */}
+        <path d="M156 390 C152 315, 146 252, 140 198" stroke="currentColor" strokeWidth="1.05" opacity="0.65" />
+        <path
+          d="M140 198 C114 182, 110 138, 132 114 C140 130, 144 155, 140 198 Z"
+          fill="rgba(255, 255, 255, 0.48)"
+          stroke="currentColor"
+          strokeWidth="1"
+        />
+        <path
+          d="M140 198 C166 182, 170 138, 148 114 C140 130, 136 155, 140 198 Z"
+          fill="rgba(255, 255, 255, 0.36)"
+          stroke="currentColor"
+          strokeWidth="1"
+        />
+        <path
+          d="M140 198 C124 172, 128 130, 140 108 C152 130, 156 172, 140 198 Z"
+          fill="rgba(167, 139, 250, 0.1)"
+          stroke="currentColor"
+          strokeWidth="1"
         />
       </svg>
 
-      {/* Bottom-left: Tulip & Iris mirror cluster */}
+      {/* Bottom-left: Painterly Tulip & Iris mirror cluster */}
       <svg
         className="botanical-svg botanical-bottom-left"
-        viewBox="0 0 320 380"
+        viewBox="0 0 320 360"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          <radialGradient id="violetGlowBL" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#8b6ad6" stopOpacity="0.3" />
+          <radialGradient id="irisWash2" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stopColor="#8b6ad6" stopOpacity="0.36" />
             <stop offset="100%" stopColor="#8b6ad6" stopOpacity="0" />
           </radialGradient>
         </defs>
 
-        <circle cx="110" cy="180" r="88" fill="url(#violetGlowBL)" />
+        <ellipse cx="105" cy="170" rx="95" ry="90" fill="url(#irisWash2)" />
 
-        {/* Tulip */}
+        <path d="M96 355 C99 282, 103 220, 108 166" stroke="currentColor" strokeWidth="1.1" opacity="0.7" />
         <path
-          d="M95 370 C98 295, 102 230, 108 175"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M108 175 C84 158, 80 116, 100 94 C108 108, 112 132, 108 175 Z"
-          fill="rgba(157, 124, 224, 0.16)"
-          stroke="currentColor"
-          strokeWidth="1.15"
-        />
-        <path
-          d="M108 175 C132 158, 136 116, 116 94 C108 108, 104 132, 108 175 Z"
-          fill="rgba(255, 255, 255, 0.3)"
-          stroke="currentColor"
-          strokeWidth="1.15"
-        />
-        <path
-          d="M108 175 C92 150, 96 108, 108 88 C120 108, 124 150, 108 175 Z"
-          stroke="currentColor"
-          strokeWidth="1.1"
-        />
-
-        {/* Small iris bud */}
-        <path
-          d="M168 370 C172 308, 178 258, 185 215"
-          stroke="currentColor"
-          strokeWidth="1.1"
-          strokeLinecap="round"
-        />
-        <path
-          d="M185 215 C168 190, 170 158, 185 142 C200 158, 202 190, 185 215 Z"
-          fill="rgba(255, 255, 255, 0.32)"
-          stroke="currentColor"
-          strokeWidth="1.1"
-        />
-        <path
-          d="M185 215 C158 214, 148 232, 160 248 C174 252, 182 234, 185 215 Z"
-          fill="rgba(157, 124, 224, 0.14)"
-          stroke="currentColor"
-          strokeWidth="1.05"
-        />
-
-        {/* Leaf */}
-        <path
-          d="M98 340 C66 290, 48 242, 42 204 C64 238, 82 285, 98 340 Z"
+          d="M108 166 C82 148, 78 106, 100 84 C108 100, 112 124, 108 166 Z"
+          fill="rgba(157, 124, 224, 0.18)"
           stroke="currentColor"
           strokeWidth="1"
-          opacity="0.6"
+        />
+        <path
+          d="M108 166 C134 148, 138 106, 116 84 C108 100, 104 124, 108 166 Z"
+          fill="rgba(255, 255, 255, 0.4)"
+          stroke="currentColor"
+          strokeWidth="1"
+        />
+        <path
+          d="M108 166 C92 142, 96 100, 108 78 C120 100, 124 142, 108 166 Z"
+          stroke="currentColor"
+          strokeWidth="1"
         />
       </svg>
     </div>

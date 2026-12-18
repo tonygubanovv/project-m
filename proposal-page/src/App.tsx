@@ -61,35 +61,35 @@ const CHARACTER_LAYERS = [
 
 const DODGE_TEXTS = [
   'Дай подумать',
-  'Хмм… а\u00A0если ещё подумать?',
-  'Ой, не\u00A0туда',
-  'Мимо!',
-  'Кнопка застеснялась',
-  'Упс, соскользнула',
-  'Почти попала',
-  'А\u00A0вот и\u00A0нет',
-  'Попробуй левее',
-  'Или правее',
-  'Она сегодня быстрая',
-  'Не\u00A0даётся',
-  'Сердечко не\u00A0пускает',
-  'Сама от\u00A0тебя бегает',
-  'Тут заклинило',
-  'Эта кнопка на\u00A0выходном',
-  'Сюда нельзя, тут любовь',
-  'Ой, опять упрыгала',
-  'Неа, мимо',
-  'Даже не\u00A0пытайся',
-  'Ловкость рук и\u00A0никакой магии',
-  'Кнопка просит кофе',
-  'Нет-нет, не\u00A0сюда',
-  'Она просто вредничает',
-  'Кажется, тут только один путь',
-  'Ну\u00A0ладно, почти поймала',
-  'Всё ещё бегает',
-  'Устала, но\u00A0не\u00A0сдаётся',
-  'Смотри, какая упрямая',
-  'Ладно, сдаюсь\u00A0— жми «Да»',
+  'Ой, поймала… но\u00A0я\u00A0убегаю!',
+  'Ай, щекотно!',
+  'Нет, так просто не\u00A0дамся',
+  'Упс, выскользнула из-под пальца',
+  'Шустрая какая, но\u00A0я\u00A0быстрее',
+  'Кнопка застеснялась и\u00A0отпрыгнула',
+  'Неа, я\u00A0ещё попрыгаю',
+  'Попала! Но\u00A0это не\u00A0считается',
+  'Сердечко не\u00A0разрешает',
+  'Ой, опять передумала сидеть на\u00A0месте',
+  'Эта кнопка сегодня в\u00A0отпуске',
+  'Тут нажатие только в\u00A0шутку',
+  'Ловкость пальцев и\u00A0никакой магии',
+  'Пружинка сработала!',
+  'Хоп\u00A0— и\u00A0я\u00A0уже тут',
+  'Кажется, я\u00A0тебе подмигиваю',
+  'Даже не\u00A0надейся меня удержать',
+  'Ну\u00A0ладно, почти уговорила… нет',
+  'Я\u00A0просто люблю прыгать',
+  'Кнопка требует обнимашек',
+  'Слишком много любви на\u00A0экране',
+  'Ой, закружилась голова',
+  'Смотри, как могу!',
+  'Упрямая, прямо как ты',
+  'Всё ещё бегаю',
+  'Устала, но\u00A0держусь',
+  'Почти сдалась… почти',
+  'Ладно, ты\u00A0победила',
+  'Всё, сдаюсь\u00A0— жми «Да»',
 ];
 
 export function App() {
@@ -101,7 +101,7 @@ export function App() {
   const [scratched, setScratched] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [dodgeCount, setDodgeCount] = useState(0);
-  const [dodgeOffset, setDodgeOffset] = useState({ x: 0, y: 0 });
+  const [dodgeTransform, setDodgeTransform] = useState({ x: 0, y: 0, rot: 0 });
   const arenaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -120,44 +120,45 @@ export function App() {
     return () => document.body.classList.remove('evening-mode');
   }, [scene]);
 
-  // Play soft heartbeat on Scene 5 ("Время ожидания закончилось")
+  // Tactile vibration heartbeat on Scene 5 ("Время ожидания закончилось")
   useEffect(() => {
     if (scene !== 5) return;
-    ambientMusic.playHeartbeat();
+    ambientMusic.vibrateHeartbeat();
     const id = window.setInterval(() => {
-      ambientMusic.playHeartbeat();
+      ambientMusic.vibrateHeartbeat();
     }, 1350);
     return () => window.clearInterval(id);
   }, [scene]);
 
   const goScene = (next: Scene) => {
-    ambientMusic.playTap();
+    ambientMusic.vibrateTap();
     setScene(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const toggleLayer = (id: string) => {
-    ambientMusic.playTap();
+    ambientMusic.vibrateTap();
     setOpenedLayers((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   const openedCount = Object.values(openedLayers).filter(Boolean).length;
 
-  // Bounded strictly inside .dodge-arena below .btn-yes so it NEVER overlaps .btn-yes
+  // Bounded strictly inside .dodge-arena below .btn-yes with lively arc + tilt
   const moveDodgeButton = () => {
-    ambientMusic.playTap();
+    ambientMusic.vibrateTap();
     const arena = arenaRef.current;
-    const maxX = arena ? Math.min(92, arena.clientWidth * 0.24) : 64;
-    const signX = dodgeOffset.x >= 0 ? -1 : 1;
-    const nextX = signX * (28 + Math.random() * maxX);
-    const nextY = 8 + Math.random() * 34;
+    const maxX = arena ? Math.min(86, arena.clientWidth * 0.22) : 60;
+    const signX = dodgeTransform.x >= 0 ? -1 : 1;
+    const nextX = signX * (24 + Math.random() * maxX);
+    const nextY = 6 + Math.random() * 34;
+    const nextRot = (Math.random() - 0.5) * 14;
 
-    setDodgeOffset({ x: nextX, y: nextY });
+    setDodgeTransform({ x: nextX, y: nextY, rot: nextRot });
     setDodgeCount((c) => c + 1);
   };
 
   const triggerCelebration = () => {
-    ambientMusic.playTap();
+    ambientMusic.vibrateHeartbeat();
     setAccepted(true);
     ambientMusic.playCelebrationChord();
     const colors = ['#e5c396', '#b68854', '#faf4ec', '#2d5c48'];
@@ -203,7 +204,7 @@ export function App() {
           type="button"
           className="sound-btn"
           onClick={() => {
-            ambientMusic.playTap();
+            ambientMusic.vibrateTap();
             setMusicOn(ambientMusic.toggle());
           }}
           aria-label="Переключить звук"
@@ -215,6 +216,7 @@ export function App() {
       {/* SCENE 0: COVER */}
       {scene === 0 && (
         <main className="scene-stage" key="s0">
+          <div className="hairline-draw" />
           <h1 className="display-title fade-1">
             Марина, <em>родная</em>
           </h1>
@@ -227,6 +229,7 @@ export function App() {
       {/* SCENE 1: HOW WE MET */}
       {scene === 1 && (
         <main className="scene-stage" key="s1">
+          <div className="hairline-draw" />
           <h2 className="display-title fade-1">
             Всё началось <em>случайно</em>
           </h2>
@@ -242,6 +245,7 @@ export function App() {
       {/* SCENE 2: TWO DATES */}
       {scene === 2 && (
         <main className="scene-stage" key="s2">
+          <div className="hairline-draw" />
           <h2 className="display-title fade-1">
             Два дня, с&nbsp;которых <em>всё по-настоящему</em>
           </h2>
@@ -350,7 +354,7 @@ export function App() {
             <ScratchCard
               revealed={scratched}
               onReveal={() => {
-                ambientMusic.playHeartbeat();
+                ambientMusic.vibrateHeartbeat();
                 setScratched(true);
               }}
             >
@@ -385,7 +389,7 @@ export function App() {
                         }}
                         onClick={moveDodgeButton}
                         style={{
-                          transform: `translate(${dodgeOffset.x}px, ${dodgeOffset.y}px)`,
+                          transform: `translate(${dodgeTransform.x}px, ${dodgeTransform.y}px) rotate(${dodgeTransform.rot}deg)`,
                         }}
                       >
                         {DODGE_TEXTS[Math.min(dodgeCount, DODGE_TEXTS.length - 1)]}
