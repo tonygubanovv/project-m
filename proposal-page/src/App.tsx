@@ -125,13 +125,17 @@ export function App() {
     };
   }, [scene]);
 
-  // Sync heartbeat pulse & vibration directly to the music beat on Scene 5
+  // Progressive heartbeat synced to the music across Scenes 1..5 (gentle -> stronger)
   useEffect(() => {
-    if (scene !== 5) return;
+    if (scene < 1 || scene > 5) return;
+    const intensity = scene as 1 | 2 | 3 | 4 | 5;
+
     const triggerBeat = () => {
-      setHeartBeatActive(true);
-      ambientMusic.vibrateHeartbeat();
-      window.setTimeout(() => setHeartBeatActive(false), 260);
+      if (scene === 5) {
+        setHeartBeatActive(true);
+        window.setTimeout(() => setHeartBeatActive(false), 260);
+      }
+      ambientMusic.vibrateHeartbeat(intensity);
     };
 
     triggerBeat();
